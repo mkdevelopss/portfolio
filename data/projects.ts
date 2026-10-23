@@ -180,7 +180,7 @@ export const projects: Project[] = [
     category: "web",
     features: ["Generates Java OOP questions", "Evaluates answers with an LLM"],
     technologies: ["React", "Anthropic API"],
-    visual: "generic",
+    visual: "quiz",
   },
   {
     slug: "portfolio-site",
@@ -198,6 +198,6 @@ export const projects: Project[] = [
     ],
     technologies: ["Next.js", "React", "TypeScript", "MongoDB", "Groq API", "Vercel"],
     repoUrl: "",
-    visual: "generic",
+    visual: "website",
   },
 ];

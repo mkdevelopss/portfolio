@@ -74,7 +74,7 @@ export const profile: Profile = {
   contact: {
     invitation:
       "I am looking for internships, freelance projects and remote roles in AI and full-stack development. Send a message here or email me directly.",
-    preferences: "I usually reply within two days.",
+    preferences: "",
     formEndpoint: "",
   },
   siteUrl: "",

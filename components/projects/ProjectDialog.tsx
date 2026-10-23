@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { ProjectVisual } from "@/components/visuals/ProjectVisual";
+import { ProjectCover } from "@/components/visuals/ProjectCover";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { categoryLabels } from "@/data/projects";
@@ -61,7 +61,7 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
         <div className="dialog-inner">
           <div className="dialog-top">
             <div>
-              <div className="feature-meta">
+              <div className="meta-row">
                 <StatusBadge status={project.status} />
                 <span className="label">{categoryLabels[project.category]}</span>
                 {project.context ? <span className="label">{project.context}</span> : null}
@@ -74,8 +74,8 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
           </div>
 
           <div className="dialog-scroll">
-            <ProjectVisual project={project} />
-            <p>{project.summary}</p>
+            <ProjectCover project={project} idPrefix="dialog" />
+            <p className="dialog-lead">{project.summary}</p>
 
             {project.problem ? (
               <Block title="Problem">

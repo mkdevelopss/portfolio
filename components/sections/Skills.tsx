@@ -9,15 +9,19 @@ export function Skills() {
     <section id="skills" className="section" aria-labelledby="skills-title">
       <div className="container">
         <div className="section-head">
-          <h2 id="skills-title">Skills</h2>
+          <div>
+            <p className="eyebrow">Toolbox</p>
+            <h2 id="skills-title">Skills</h2>
+            <p>No percentages. Each skill says where it comes from. Open one to see how I&rsquo;ve used it.</p>
+          </div>
         </div>
-        <p className="section-lede">
-          Each label says where a skill comes from. Open an item to see how I have used it.
-        </p>
-        <ul className="legend" aria-label="What the labels mean">
+        <ul className="legend" aria-label="What the markers mean">
           {statuses.map((status) => (
             <li key={status}>
-              <strong>{skillStatusLabels[status].label}:</strong> {skillStatusLabels[status].basis}
+              <span className="skill-key" data-status={status} aria-hidden="true" />
+              <span>
+                <strong>{skillStatusLabels[status].label}</strong>: {skillStatusLabels[status].basis}
+              </span>
             </li>
           ))}
         </ul>
@@ -25,29 +29,32 @@ export function Skills() {
         <Reveal>
           <div className="skills-grid">
             {skillGroups.map((group) => (
-              <div key={group.title}>
+              <div key={group.title} className="skill-card spot">
                 <h3>{group.title}</h3>
                 <ul className="skill-list">
-                  {group.items.map((item) => (
-                    <li key={item.name}>
-                      {item.note ? (
-                        <details className="skill">
-                          <summary>
-                            <span className="skill-name">{item.name}</span>
-                            <span className="skill-tag">{skillStatusLabels[item.status].label}</span>
-                          </summary>
-                          <p>{item.note}</p>
-                        </details>
-                      ) : (
-                        <div className="skill">
-                          <div className="skill-row">
-                            <span className="skill-name">{item.name}</span>
-                            <span className="skill-tag">{skillStatusLabels[item.status].label}</span>
+                  {group.items.map((item) => {
+                    const marker = (
+                      <>
+                        <span className="skill-key" data-status={item.status} aria-hidden="true" />
+                        <span>{item.name}</span>
+                        <span className="sr-only">({skillStatusLabels[item.status].label})</span>
+                      </>
+                    );
+                    return (
+                      <li key={item.name}>
+                        {item.note ? (
+                          <details className="skill">
+                            <summary>{marker}</summary>
+                            <p>{item.note}</p>
+                          </details>
+                        ) : (
+                          <div className="skill">
+                            <div className="skill-row">{marker}</div>
                           </div>
-                        </div>
-                      )}
-                    </li>
-                  ))}
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}

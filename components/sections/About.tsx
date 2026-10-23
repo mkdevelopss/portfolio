@@ -7,10 +7,13 @@ export function About() {
   const initials = [first, rest[rest.length - 1]].filter(Boolean).map((part) => part[0]);
 
   return (
-    <section id="about" className="section" aria-labelledby="about-title">
+    <section id="about" className="section section-alt" aria-labelledby="about-title">
       <div className="container">
         <div className="section-head">
-          <h2 id="about-title">About</h2>
+          <div>
+            <p className="eyebrow">About</p>
+            <h2 id="about-title">The person behind the code</h2>
+          </div>
         </div>
         <Reveal>
           <div className="about-grid">
@@ -24,33 +27,17 @@ export function About() {
                   height={profile.avatar.height}
                 />
               ) : (
-                <div className="monogram" aria-hidden="true">
-                  {initials[0]}
-                  <span>{initials[1] ?? ""}</span>
+                <div className="portrait" aria-hidden="true">
+                  <span className="portrait-mono">
+                    {initials[0]}
+                    <span>{initials[1] ?? ""}</span>
+                  </span>
+                  <span className="portrait-caption">
+                    <span>{profile.location}</span>
+                    <span>UMT · Devsinc</span>
+                  </span>
                 </div>
               )}
-              <dl className="facts">
-                {profile.education.map((entry) => (
-                  <div key={entry.institution}>
-                    <dt>Education</dt>
-                    <dd>
-                      {entry.degree} {entry.field}, {entry.institution}. {entry.dates}.
-                    </dd>
-                  </div>
-                ))}
-                {profile.location ? (
-                  <div>
-                    <dt>Location</dt>
-                    <dd>{profile.location}</dd>
-                  </div>
-                ) : null}
-                {profile.education[0]?.coursework.length ? (
-                  <div>
-                    <dt>Coursework</dt>
-                    <dd>{profile.education[0].coursework.join(", ")}</dd>
-                  </div>
-                ) : null}
-              </dl>
             </div>
 
             <div className="about-copy">
@@ -60,7 +47,7 @@ export function About() {
 
               <ul className="principles">
                 {profile.principles.map((principle) => (
-                  <li key={principle.title}>
+                  <li key={principle.title} className="spot">
                     <h3>{principle.title}</h3>
                     <p>{principle.body}</p>
                   </li>
@@ -68,10 +55,8 @@ export function About() {
               </ul>
 
               {profile.learningInterests.length > 0 ? (
-                <div style={{ marginTop: "var(--space-6)" }}>
-                  <p className="label" style={{ marginBottom: "var(--space-3)" }}>
-                    Learning interests
-                  </p>
+                <div className="interests">
+                  <span className="label">Currently exploring</span>
                   <ul className="tag-list">
                     {profile.learningInterests.map((interest) => (
                       <li key={interest} className="badge">
@@ -83,10 +68,8 @@ export function About() {
               ) : null}
 
               {profile.certifications.length > 0 ? (
-                <div>
-                  <p className="label" style={{ marginBottom: "var(--space-3)" }}>
-                    Certifications
-                  </p>
+                <div className="interests">
+                  <span className="label">Certifications</span>
                   <ul className="tag-list">
                     {profile.certifications.map((item) => (
                       <li key={item} className="badge">
@@ -98,10 +81,8 @@ export function About() {
               ) : null}
 
               {profile.achievements.length > 0 ? (
-                <div>
-                  <p className="label" style={{ marginBottom: "var(--space-3)" }}>
-                    Achievements
-                  </p>
+                <div className="interests">
+                  <span className="label">Achievements</span>
                   <ul className="tag-list">
                     {profile.achievements.map((item) => (
                       <li key={item} className="badge">

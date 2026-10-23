@@ -62,8 +62,10 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
     <header className="site-header">
       <div className="container">
         <a className="brand" href="#top" aria-label={`${name}, back to top`}>
-          {shortName}
-          <span>/</span>portfolio
+          <span className="brand-mark" aria-hidden="true">
+            {shortName}
+          </span>
+          <span aria-hidden="true">{name}</span>
         </a>
 
         <nav className="nav-desktop" aria-label="Primary">
@@ -77,15 +79,15 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
               {item.label}
             </a>
           ))}
+        </nav>
+
+        <div className="header-actions">
           {resumeHref ? (
-            <a className="nav-link" href={resumeHref} target="_blank" rel="noopener noreferrer">
+            <a className="btn btn-secondary header-cv" href={resumeHref} target="_blank" rel="noopener noreferrer">
               CV
               <span className="sr-only"> (PDF, opens in a new tab)</span>
             </a>
           ) : null}
-        </nav>
-
-        <div className="header-actions">
           <ThemeToggle />
           <button
             type="button"
@@ -110,8 +112,10 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
         <div className="menu-panel">
           <div className="menu-top">
             <span className="brand">
-              {shortName}
-              <span>/</span>portfolio
+              <span className="brand-mark" aria-hidden="true">
+                {shortName}
+              </span>
+              {name}
             </span>
             <button type="button" className="icon-btn" onClick={closeMenu}>
               Close

@@ -1,6 +1,5 @@
 import { CurrentYear } from "@/components/layout/CurrentYear";
 import type { NavItem } from "@/components/layout/Header";
-import { ExternalLink } from "@/components/ui/ExternalLink";
 
 interface FooterProps {
   name: string;
@@ -34,12 +33,16 @@ export function Footer({ name, descriptor, items, email, github, linkedin }: Foo
               ) : null}
               {github ? (
                 <li>
-                  <ExternalLink href={github}>GitHub</ExternalLink>
+                  <a href={github} target="_blank" rel="noopener noreferrer">
+                    GitHub<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
                 </li>
               ) : null}
               {linkedin ? (
                 <li>
-                  <ExternalLink href={linkedin}>LinkedIn</ExternalLink>
+                  <a href={linkedin} target="_blank" rel="noopener noreferrer">
+                    LinkedIn<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
                 </li>
               ) : null}
             </ul>
@@ -47,9 +50,9 @@ export function Footer({ name, descriptor, items, email, github, linkedin }: Foo
         </div>
         <div className="footer-base">
           <span>
-            &copy; <CurrentYear /> {name}
+            &copy; <CurrentYear /> {name}. Built with Next.js, MongoDB and Groq.
           </span>
-          <a href="#top">Back to top</a>
+          <a href="#top">Back to top &uarr;</a>
         </div>
       </div>
     </footer>

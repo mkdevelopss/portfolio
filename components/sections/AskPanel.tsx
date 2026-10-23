@@ -75,16 +75,27 @@ export function AskPanel({ name }: { name: string }) {
   return (
     <section className="ask" aria-labelledby="ask-title">
       <div className="ask-head">
-        <h2 id="ask-title" className="label">
-          Ask about {first}
-        </h2>
-        <span className="label">Answers come from this site</span>
+        <div className="ask-dots" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <h2 id="ask-title">Ask about {first}</h2>
+        <span className="ask-badge">AI</span>
       </div>
 
       <div ref={logRef} className="ask-log" aria-live="polite" aria-busy={pending}>
-        {messages.length === 0 ? (
-          <div className="ask-empty">
-            <p>Ask anything about {first}&rsquo;s projects, skills or experience.</p>
+        <div>
+          <div className="ask-intro">
+            <span className="ask-avatar" aria-hidden="true">
+              AI
+            </span>
+            <p>
+              Hi! I answer questions about {first}&rsquo;s projects, skills and experience, using only
+              what&rsquo;s on this site.
+            </p>
+          </div>
+          {messages.length === 0 ? (
             <ul className="ask-suggestions" aria-label="Suggested questions">
               {suggestions.map((s) => (
                 <li key={s}>
@@ -94,22 +105,34 @@ export function AskPanel({ name }: { name: string }) {
                 </li>
               ))}
             </ul>
-          </div>
-        ) : (
-          messages.map((m, i) => (
-            <div key={i} className="ask-msg" data-role={m.role}>
-              <span className="ask-who">{m.role === "user" ? "You" : "Assistant"}</span>
+          ) : null}
+        </div>
+        {messages.map((m, i) => (
+          <div key={i} className="ask-msg" data-role={m.role}>
+            {m.role === "assistant" ? (
+              <span className="ask-avatar" aria-hidden="true">
+                AI
+              </span>
+            ) : null}
+            <div className="ask-bubble">
+              <span className="sr-only">{m.role === "user" ? "You said:" : "Assistant said:"}</span>
               <p>{m.content}</p>
               {m.sources && m.sources.length > 0 ? (
-                <p className="ask-sources">Based on: {m.sources.slice(0, 3).join(", ")}</p>
+                <span className="ask-sources">Based on: {m.sources.slice(0, 3).join(" · ")}</span>
               ) : null}
             </div>
-          ))
-        )}
+          </div>
+        ))}
         {pending ? (
           <div className="ask-msg" data-role="assistant">
-            <span className="ask-who">Assistant</span>
-            <p className="ask-typing">Looking through the site...</p>
+            <span className="ask-avatar" aria-hidden="true">
+              AI
+            </span>
+            <span className="typing" role="status" aria-label="The assistant is typing">
+              <span />
+              <span />
+              <span />
+            </span>
           </div>
         ) : null}
       </div>
@@ -129,13 +152,14 @@ export function AskPanel({ name }: { name: string }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           maxLength={500}
-          placeholder="Ask a question"
+          placeholder="Ask about projects, skills, experience..."
           autoComplete="off"
         />
         <button type="submit" className="btn btn-primary" disabled={pending || !input.trim()}>
           Ask
         </button>
       </form>
+      <p className="ask-note">Answers are generated from this page and can be imperfect.</p>
     </section>
   );
 }

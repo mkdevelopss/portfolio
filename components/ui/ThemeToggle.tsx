@@ -1,5 +1,7 @@
 "use client";
 
+import { Moon } from "@/components/ui/Icons";
+
 /** Switches between light and dark and remembers the choice. */
 export function ThemeToggle() {
   function toggle() {
@@ -22,8 +24,9 @@ export function ThemeToggle() {
       className="icon-btn"
       onClick={toggle}
       aria-label="Switch between light and dark theme"
+      title="Switch theme"
     >
-      Theme
+      <Moon />
     </button>
   );
 }

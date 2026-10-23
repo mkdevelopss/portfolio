@@ -5,7 +5,7 @@ deployed free on Vercel.
 
 **What it does**
 
-- Projects with case studies, category filters and architecture schematics
+- Projects with case studies, category filters and illustrated covers (swap in real screenshots any time)
 - Live GitHub repositories from `github.com/mkdevelopss`, refreshed hourly
 - "Ask about Muzammil" assistant: retrieves passages from the site (BM25), then answers with Groq
 - Contact form: validated, rate limited, saved to MongoDB and emailed to Gmail
@@ -86,7 +86,7 @@ Every later `git push` redeploys automatically.
 | Skills | `data/skills.ts` |
 | Internships and jobs | `data/experience.ts` |
 | CV | replace `public/documents/Muzammil_Khalid_CV.pdf` (same name) |
-| Screenshots | put images in `public/images/`, set `image` on a project |
+| Project images | each project shows an illustrated cover until you add a real screenshot: put it in `public/images/` and set `image` on the project |
 | Colors and fonts | tokens at the top of `app/globals.css` |
 
 ## Project structure

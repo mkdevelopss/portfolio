@@ -2,17 +2,19 @@ export type ProjectStatus = "completed" | "in-progress" | "planned";
 
 export type ProjectCategory = "web" | "ai" | "systems" | "experiments";
 
-/** Key of a built-in schematic drawn by components/visuals/ProjectVisual.tsx. */
+/** Key of a built-in cover illustration in components/visuals/ProjectCover.tsx. */
 export type VisualKey =
-  | "pipeline"
-  | "shared-memory"
-  | "matching"
-  | "model-compare"
-  | "transformer"
   | "chat-app"
+  | "multiscale"
   | "gan"
   | "classifier"
-  | "multiscale"
+  | "pipeline"
+  | "model-compare"
+  | "matching"
+  | "shared-memory"
+  | "quiz"
+  | "website"
+  | "transformer"
   | "generic";
 
 export interface ProjectImage {
@@ -46,7 +48,7 @@ export interface Project {
   results?: string[];
   repoUrl?: string;
   demoUrl?: string;
-  /** Real screenshot. When absent, a labelled schematic is drawn instead. */
+  /** Real screenshot. When absent, a labelled illustration is drawn instead. */
   image?: ProjectImage;
   visual: VisualKey;
 }
