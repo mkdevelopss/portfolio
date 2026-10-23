@@ -1,0 +1,141 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+interface Message {
+  role: "user" | "assistant";
+  content: string;
+  sources?: string[];
+  offline?: boolean;
+}
+
+const suggestions = [
+  "What is he working on right now?",
+  "Which projects use LLMs?",
+  "What is SpanScaleNet?",
+  "How can I contact him?",
+];
+
+/**
+ * Hero signature feature: visitors ask about Muzammil and get answers built
+ * only from this site's content (retrieval first, then the Groq model).
+ */
+export function AskPanel({ name }: { name: string }) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const logRef = useRef<HTMLDivElement>(null);
+  const first = name.split(" ")[0];
+
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [messages, pending]);
+
+  async function ask(question: string) {
+    const text = question.trim();
+    if (!text || pending) return;
+    setError("");
+    const next: Message[] = [...messages, { role: "user", content: text }];
+    setMessages(next);
+    setInput("");
+    setPending(true);
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: next.slice(-8).map(({ role, content }) => ({ role, content: content.slice(0, 1000) })),
+        }),
+      });
+      const data = (await response.json()) as {
+        reply?: string;
+        sources?: string[];
+        mode?: string;
+        error?: string;
+      };
+      if (!response.ok || !data.reply) throw new Error(data.error || "No reply");
+      setMessages([
+        ...next,
+        { role: "assistant", content: data.reply, sources: data.sources, offline: data.mode === "offline" },
+      ]);
+    } catch (e) {
+      setError(e instanceof Error && e.message !== "No reply" ? e.message : "The assistant didn't answer. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void ask(input);
+  }
+
+  return (
+    <section className="ask" aria-labelledby="ask-title">
+      <div className="ask-head">
+        <h2 id="ask-title" className="label">
+          Ask about {first}
+        </h2>
+        <span className="label">Answers come from this site</span>
+      </div>
+
+      <div ref={logRef} className="ask-log" aria-live="polite" aria-busy={pending}>
+        {messages.length === 0 ? (
+          <div className="ask-empty">
+            <p>Ask anything about {first}&rsquo;s projects, skills or experience.</p>
+            <ul className="ask-suggestions" aria-label="Suggested questions">
+              {suggestions.map((s) => (
+                <li key={s}>
+                  <button type="button" className="chip" onClick={() => void ask(s)}>
+                    {s}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          messages.map((m, i) => (
+            <div key={i} className="ask-msg" data-role={m.role}>
+              <span className="ask-who">{m.role === "user" ? "You" : "Assistant"}</span>
+              <p>{m.content}</p>
+              {m.sources && m.sources.length > 0 ? (
+                <p className="ask-sources">Based on: {m.sources.slice(0, 3).join(", ")}</p>
+              ) : null}
+            </div>
+          ))
+        )}
+        {pending ? (
+          <div className="ask-msg" data-role="assistant">
+            <span className="ask-who">Assistant</span>
+            <p className="ask-typing">Looking through the site...</p>
+          </div>
+        ) : null}
+      </div>
+
+      {error ? (
+        <p className="ask-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      <form className="ask-form" onSubmit={onSubmit}>
+        <label htmlFor="ask-input" className="sr-only">
+          Your question
+        </label>
+        <input
+          id="ask-input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          maxLength={500}
+          placeholder="Ask a question"
+          autoComplete="off"
+        />
+        <button type="submit" className="btn btn-primary" disabled={pending || !input.trim()}>
+          Ask
+        </button>
+      </form>
+    </section>
+  );
+}

@@ -1,0 +1,96 @@
+import "server-only";
+import { env } from "@/lib/env";
+
+export interface Repo {
+  name: string;
+  description: string;
+  language: string | null;
+  stars: number | null;
+  url: string;
+  homepage: string;
+  pushedAt: string | null;
+  topics: string[];
+}
+
+export interface RepoResult {
+  repos: Repo[];
+  /** "live" came from GitHub; "fallback" is the short known list used when GitHub can't be reached. */
+  source: "live" | "fallback";
+}
+
+interface GitHubRepo {
+  name: string;
+  description: string | null;
+  language: string | null;
+  stargazers_count: number;
+  html_url: string;
+  homepage: string | null;
+  pushed_at: string | null;
+  topics?: string[];
+  fork: boolean;
+  archived: boolean;
+}
+
+/** Used only when GitHub cannot be reached. Names are real repos; no numbers are invented. */
+const fallback: Repo[] = [
+  {
+    name: "groq-chatbot",
+    description: "Full-stack chatbot on the Groq API with FastAPI, SQLite and JavaScript.",
+    language: "Python",
+    stars: null,
+    url: "https://github.com/mkdevelopss/groq-chatbot",
+    homepage: "https://groq-chatbot-dhcy.onrender.com",
+    pushedAt: null,
+    topics: [],
+  },
+  {
+    name: "gan-vs-dcgan",
+    description: "GAN and DCGAN cat-face generators trained from scratch on AFHQ cats.",
+    language: "Jupyter Notebook",
+    stars: null,
+    url: "https://github.com/mkdevelopss/gan-vs-dcgan",
+    homepage: "",
+    pushedAt: null,
+    topics: [],
+  },
+];
+
+export async function getRepos(): Promise<RepoResult> {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "mkdevelopss-portfolio",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (env.githubToken) headers.Authorization = `Bearer ${env.githubToken}`;
+
+  try {
+    const response = await fetch(
+      `https://api.github.com/users/${encodeURIComponent(env.githubUser)}/repos?per_page=100&sort=pushed`,
+      { headers, next: { revalidate: 3600, tags: ["github"] }, signal: AbortSignal.timeout(6000) },
+    );
+    if (!response.ok) throw new Error(`GitHub responded ${response.status}`);
+    const data = (await response.json()) as GitHubRepo[];
+    const repos = data
+      .filter((repo) => !repo.fork && !repo.archived && repo.name !== env.githubUser)
+      .map((repo) => ({
+        name: repo.name,
+        description: repo.description ?? "",
+        language: repo.language,
+        stars: repo.stargazers_count,
+        url: repo.html_url,
+        homepage: repo.homepage ?? "",
+        pushedAt: repo.pushed_at,
+        topics: repo.topics ?? [],
+      }));
+    return { repos, source: "live" };
+  } catch (error) {
+    console.error("Could not load GitHub repos, using fallback list", error);
+    return { repos: fallback, source: "fallback" };
+  }
+}
+
+/** Turns "gan-vs-dcgan" into "Gan vs dcgan" for display. */
+export function prettyRepoName(name: string): string {
+  const spaced = name.replace(/[-_]+/g, " ").trim();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}

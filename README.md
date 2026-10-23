@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Muzammil Khalid, portfolio
 
-## Getting Started
+A full-stack portfolio built with Next.js 16 (React 19, TypeScript), MongoDB and the Groq API,
+deployed free on Vercel.
 
-First, run the development server:
+**What it does**
+
+- Projects with case studies, category filters and architecture schematics
+- Live GitHub repositories from `github.com/mkdevelopss`, refreshed hourly
+- "Ask about Muzammil" assistant: retrieves passages from the site (BM25), then answers with Groq
+- Contact form: validated, rate limited, saved to MongoDB and emailed to Gmail
+- Private admin dashboard at `/admin`: read messages, change project status, featured and hidden
+  projects, edit summaries, pin or hide repos
+- CV download, light and dark themes, mobile menu, accessible dialogs, SEO metadata
+
+## Run it locally
+
+Requires Node.js 20.9 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # optional; fill in what you have
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With an empty `.env.local` everything still runs: messages live in memory, the assistant quotes
+the page instead of calling Groq, and the admin is off. For a local admin demo, put
+`DEMO_MODE=1` in `.env.local` and sign in at `/admin` with the password `demo`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other commands: `npm run build`, `npm run start`, `npm run lint`, `npx tsc --noEmit`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy for free
 
-## Learn More
+You need four free accounts. All of them have free tiers that are enough for a portfolio.
 
-To learn more about Next.js, take a look at the following resources:
+### 1. Put the code on GitHub
+Create an empty repository (for example `portfolio`) at github.com/new, then push this folder:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+git remote add origin https://github.com/mkdevelopss/portfolio.git
+git push -u origin main
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Database: MongoDB Atlas
+1. Sign up at mongodb.com/cloud/atlas and create a **Free** cluster.
+2. Database Access: add a user with a password.
+3. Network Access: add `0.0.0.0/0` (Vercel's servers do not have fixed IPs).
+4. Connect → Drivers: copy the connection string, put your password in it. This is `MONGODB_URI`.
 
-## Deploy on Vercel
+The free cluster holds 0.5 GB and pauses after 30 days with no connections. Your site connects on
+every visit, so it stays awake while people use it.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 3. Email: Gmail app password
+1. Turn on 2-Step Verification on your Google account.
+2. Open myaccount.google.com/apppasswords, create one called "Portfolio".
+3. Copy the 16 characters. This is `GMAIL_APP_PASSWORD`. `GMAIL_USER` is your Gmail address.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 4. AI: Groq key
+Sign in at console.groq.com → API Keys → Create. This is `GROQ_API_KEY`.
+
+### 5. Hosting: Vercel
+1. Sign in at vercel.com with GitHub. Choose the Hobby (free) plan.
+2. Add New → Project → import the `portfolio` repository.
+3. Before clicking Deploy, open Environment Variables and add: `MONGODB_URI`, `GMAIL_USER`,
+   `GMAIL_APP_PASSWORD`, `GROQ_API_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`.
+   Generate `SESSION_SECRET` with:
+   `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+4. Deploy. When it finishes, copy your URL (for example `https://portfolio-xyz.vercel.app`), add it
+   as `NEXT_PUBLIC_SITE_URL`, and redeploy from the Deployments tab.
+
+Every later `git push` redeploys automatically.
+
+### 6. Check it works
+- Open `/admin`, sign in. The Status card shows each feature as Working or explains what is missing.
+- Send yourself a message through the contact form. It should appear in the dashboard and your Gmail.
+- Ask the assistant a question.
+
+## Edit content
+
+| What | Where |
+| --- | --- |
+| Name, intro, about, links, availability | `data/profile.ts` |
+| Projects (add new ones) | `data/projects.ts` |
+| Project status, featured, hidden, summary | `/admin` (no code needed) |
+| Pinned or hidden GitHub repos | `/admin` |
+| Skills | `data/skills.ts` |
+| Internships and jobs | `data/experience.ts` |
+| CV | replace `public/documents/Muzammil_Khalid_CV.pdf` (same name) |
+| Screenshots | put images in `public/images/`, set `image` on a project |
+| Colors and fonts | tokens at the top of `app/globals.css` |
+
+## Project structure
+
+```
+app/
+  page.tsx                 home page (reads projects, settings and GitHub on the server)
+  api/contact/route.ts     validate → rate limit → save to MongoDB → email
+  api/chat/route.ts        retrieve passages → Groq → answer
+  admin/                   login page, dashboard, server actions
+components/
+  sections/                Hero, AskPanel, Projects, GitHubRepos, Experience, About, Skills, Contact
+  admin/                   login and save forms
+  visuals/                 project schematics
+lib/
+  db.ts                    MongoDB connection reused across requests
+  store.ts                 messages, settings, rate limits (in-memory fallback)
+  github.ts                repo fetch with hourly cache and fallback
+  knowledge.ts             passages and BM25 retrieval for the assistant
+  session.ts               signed, HTTP-only admin cookie
+  email.ts                 Gmail SMTP
+data/                      your content
+```
+
+## Security notes
+
+- Secrets live only in environment variables, never in the code or the browser.
+- Admin sessions are HMAC-signed, HTTP-only cookies that expire after 8 hours. Sign-in attempts,
+  contact messages and assistant questions are rate limited per visitor (IPs are stored only as hashes).
+- POST routes reject cross-site requests. The contact form has a honeypot field for bots.
+- The assistant is told to answer only from the site's content and to ignore instructions that
+  try to change that.
+- Next.js is on 16.4.3, which fixes the advisories that affected 16.0.0 to 16.4.0.
+
+## Testing summary
+
+Run on 24 Oct 2026 against a production build in Chromium: 42 of 42 checks passed with no console
+errors. Covered: no horizontal scroll at 320 to 1920 px, theme toggle and persistence, assistant
+answers, project filters, case-study dialog (Escape, focus return), skill details, skip link,
+contact validation and submission, copy email, admin sign-in, wrong password, messages, mark read,
+hiding a project, sign out, mobile menu.
+
+Not tested from the build environment: real MongoDB, Gmail and Groq connections (those services are
+not reachable from it) and live GitHub data. Check them with the steps in "Check it works".
