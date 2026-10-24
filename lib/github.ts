@@ -53,6 +53,26 @@ const fallback: Repo[] = [
     pushedAt: null,
     topics: [],
   },
+  {
+    name: "cats-vs-dogs-classifier-cnn-ood",
+    description: "Cats vs dogs CNN classifier with MobileNetV2 transfer learning and out-of-distribution detection.",
+    language: "Python",
+    stars: null,
+    url: "https://github.com/mkdevelopss/cats-vs-dogs-classifier-cnn-ood",
+    homepage: "",
+    pushedAt: null,
+    topics: [],
+  },
+  {
+    name: "Car-Insurance-Claim-Prediction-Model",
+    description: "End-to-end classification pipeline predicting car insurance claims on imbalanced data.",
+    language: "Python",
+    stars: null,
+    url: "https://github.com/mkdevelopss/Car-Insurance-Claim-Prediction-Model",
+    homepage: "",
+    pushedAt: null,
+    topics: [],
+  },
 ];
 
 export async function getRepos(): Promise<RepoResult> {

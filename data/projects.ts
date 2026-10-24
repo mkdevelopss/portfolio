@@ -127,6 +127,7 @@ export const projects: Project[] = [
       "Streamlit and Gradio interface",
     ],
     technologies: ["Python", "TensorFlow", "MobileNetV2", "Streamlit", "Gradio"],
+    repoUrl: "https://github.com/mkdevelopss/cats-vs-dogs-classifier-cnn-ood",
     visual: "classifier",
   },
   {
@@ -162,6 +163,7 @@ export const projects: Project[] = [
     ],
     technologies: ["Python", "Pandas", "scikit-learn", "XGBoost", "LightGBM"],
     challenges: ["Far fewer policyholders file claims than not, so the classes are highly imbalanced."],
+    repoUrl: "https://github.com/mkdevelopss/Car-Insurance-Claim-Prediction-Model",
     visual: "model-compare",
   },
   {
