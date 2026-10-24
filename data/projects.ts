@@ -243,7 +243,7 @@ export const projects: Project[] = [
       "AI assistant that answers from this page",
     ],
     technologies: ["Next.js", "React", "TypeScript", "MongoDB", "Groq API", "Vercel"],
-    repoUrl: "",
+    repoUrl: "https://github.com/mkdevelopss/portfolio",
     visual: "website",
   },
 ];
