@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { features } from "@/lib/env";
+import { env, features } from "@/lib/env";
 import { sendContactEmail } from "@/lib/email";
 import { clientKey, isSameOrigin, readJson } from "@/lib/request";
 import { hitRateLimit, markEmailed, saveMessage, storageMode } from "@/lib/store";
@@ -40,6 +40,14 @@ export async function POST(request: Request) {
       fieldErrors[key] ??= issue.message;
     }
     return Response.json({ ok: false, error: "Please fix the highlighted fields.", fieldErrors }, { status: 422 });
+  }
+
+  if (!features.database && !features.email && !env.demoMode) {
+    // Nothing would keep or deliver this message, so say so instead of pretending.
+    return Response.json(
+      { ok: false, error: "The contact form isn't connected yet. Please email me directly." },
+      { status: 503 },
+    );
   }
 
   const key = clientKey(request.headers);

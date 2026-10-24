@@ -457,6 +457,42 @@ const arts: Record<VisualKey, { hue: string; alt: string; draw: (id: string) => 
       </>
     ),
   },
+  status: {
+    hue: c.blue,
+    alt: "an ISP status dashboard with health scores, an outage map with report clusters, and an incident card",
+    draw: () => (
+      <>
+        <rect x="40" y="44" width="250" height="312" rx="16" fill={c.panel} stroke={c.line} />
+        <text x="60" y="76" fill={c.dim} fontFamily={mono} fontSize="12">network status · Lahore</text>
+        {[
+          { col: c.green, w: 150 },
+          { col: c.green, w: 136 },
+          { col: c.orange, w: 92 },
+          { col: "#ef4444", w: 64 },
+        ].map((r, i) => (
+          <g key={i}>
+            <rect x="60" y={96 + i * 58} width="210" height="44" rx="10" fill={c.panel2} />
+            <circle cx="80" cy={118 + i * 58} r="6" fill={r.col} />
+            <rect x="96" y={108 + i * 58} width="70" height="8" rx="4" fill={c.text} opacity="0.75" />
+            <rect x="96" y={122 + i * 58} width={r.w * 0.9} height="6" rx="3" fill={r.col} opacity="0.55" />
+          </g>
+        ))}
+        <rect x="310" y="44" width="290" height="200" rx="16" fill={c.panel} stroke={c.line} />
+        <path d="M330 120c40-30 80 10 120-12s80-30 130 4M330 190c50-20 90 20 140-6s60-14 110 6" stroke={c.line} strokeWidth="10" fill="none" opacity="0.6" />
+        <circle cx="400" cy="130" r="30" fill="#ef4444" fillOpacity="0.25" stroke="#ef4444" strokeWidth="2" />
+        <text x="400" y="135" textAnchor="middle" fill={c.text} fontFamily={mono} fontSize="13" fontWeight="700">54</text>
+        <circle cx="500" cy="100" r="18" fill={c.orange} fillOpacity="0.25" stroke={c.orange} strokeWidth="2" />
+        <circle cx="540" cy="190" r="12" fill={c.dim} fillOpacity="0.3" stroke={c.dim} strokeWidth="2" />
+        <circle cx="460" cy="200" r="8" fill={c.dim} fillOpacity="0.3" stroke={c.dim} strokeWidth="2" />
+        <rect x="310" y="262" width="290" height="94" rx="16" fill={c.panel} stroke={c.line} />
+        <rect x="330" y="280" width="96" height="22" rx="11" fill="#ef4444" />
+        <text x="378" y="295" textAnchor="middle" fill="#fff" fontFamily={mono} fontSize="11" fontWeight="700">major outage</text>
+        <rect x="330" y="314" width="180" height="8" rx="4" fill={c.text} opacity="0.75" />
+        <rect x="330" y="330" width="120" height="6" rx="3" fill={c.dim} />
+        <text x="580" y="296" textAnchor="end" fill={c.dim} fontFamily={mono} fontSize="11">92%</text>
+      </>
+    ),
+  },
   transformer: {
     hue: c.blue,
     alt: "a stack of transformer blocks turning tokens into predictions",

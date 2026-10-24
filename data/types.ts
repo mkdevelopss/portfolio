@@ -14,6 +14,7 @@ export type VisualKey =
   | "shared-memory"
   | "quiz"
   | "website"
+  | "status"
   | "transformer"
   | "generic";
 

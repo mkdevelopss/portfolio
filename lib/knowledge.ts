@@ -60,6 +60,7 @@ export function buildChunks(projects: Project[], repos: Repo[]): Chunk[] {
         p.features.length ? `Features: ${p.features.join("; ")}.` : "",
         p.technologies.length ? `Built with ${p.technologies.join(", ")}.` : "",
         p.contribution,
+        p.results && p.results.length ? `Results: ${p.results.join(" ")}` : "",
         p.repoUrl ? `Code: ${p.repoUrl}.` : "",
         p.demoUrl ? `Live demo: ${p.demoUrl}.` : "",
       ]
