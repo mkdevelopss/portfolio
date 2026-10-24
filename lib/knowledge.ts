@@ -82,7 +82,7 @@ export function buildChunks(projects: Project[], repos: Repo[]): Chunk[] {
 }
 
 const stop = new Set(
-  "a an the is are was were be to of and or in on at for with by from as it its this that what which who how does do did he his him you your me my i about tell can has have".split(
+  "a an the is are was were be to of and or in on at for with by from as it its this that what which who how does do did he his him you your me my i about tell can has have where when why whom whose there their they them now right currently use uses using any some more most work works working".split(
     " ",
   ),
 );
@@ -100,11 +100,12 @@ function tokens(text: string): string[] {
 export function retrieve(query: string, chunks: Chunk[], k = 5): Chunk[] {
   const q = [...new Set(tokens(query))];
   if (q.length === 0) return chunks.slice(0, 2);
-  const docs = chunks.map((c) => tokens(`${c.title} ${c.title} ${c.title} ${c.text} ${c.keywords ?? ""}`));
+  const docs = chunks.map((c) => tokens(`${c.title} ${c.text} ${c.keywords ?? ""}`));
   const avg = docs.reduce((sum, d) => sum + d.length, 0) / docs.length;
   const df = new Map<string, number>();
   for (const term of q) df.set(term, docs.filter((d) => d.some((t) => t.startsWith(term))).length);
 
+  const titles = chunks.map((c) => tokens(c.title));
   const scored = chunks.map((chunk, i) => {
     const d = docs[i];
     let score = 0;
@@ -114,6 +115,8 @@ export function retrieve(query: string, chunks: Chunk[], k = 5): Chunk[] {
       const n = df.get(term) ?? 0;
       const idf = Math.log(1 + (chunks.length - n + 0.5) / (n + 0.5));
       score += idf * ((tf * 2.2) / (tf + 1.2 * (0.25 + 0.75 * (d.length / avg))));
+      // A question that names a project or section should land on that passage first.
+      if (titles[i].some((t) => t.startsWith(term))) score += idf * 2;
     }
     return { chunk, score };
   });
