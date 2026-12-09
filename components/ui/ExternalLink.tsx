@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ArrowUpRight } from "@/components/ui/Icons";
 import { cx } from "@/lib/utils";
 
 interface ExternalLinkProps {
@@ -17,6 +18,7 @@ export function ExternalLink({ href, children, className }: ExternalLinkProps) {
       rel="noopener noreferrer"
     >
       {children}
+      <ArrowUpRight />
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );

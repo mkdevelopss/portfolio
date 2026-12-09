@@ -27,16 +27,34 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        }
-      },
-      { rootMargin: "-40% 0px -55% 0px" },
-    );
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    let observer: IntersectionObserver;
+    let resizeFrame = 0;
+    function observeSections() {
+      observer?.disconnect();
+      // Percentage root margins resolve against width, so use viewport-height pixels.
+      const top = Math.round(window.innerHeight * 0.4);
+      const bottom = Math.round(window.innerHeight * 0.55);
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) setActive(entry.target.id);
+          }
+        },
+        { rootMargin: `-${top}px 0px -${bottom}px 0px` },
+      );
+      elements.forEach((el) => observer.observe(el));
+    }
+    function onResize() {
+      window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(observeSections);
+    }
+    observeSections();
+    window.addEventListener("resize", onResize);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(resizeFrame);
+      window.removeEventListener("resize", onResize);
+    };
   }, [idKey]);
 
   // Closes the full-screen menu if the window grows past the mobile layout.

@@ -35,7 +35,7 @@
   --f-body: "IBM Plex Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --fs-hero: clamp(3.4rem, 7.5vw, 6.4rem);
+  --fs-hero: clamp(3.2rem, 6.4vw, 5.3rem);
   --fs-h2: clamp(2.1rem, 4.5vw, 3.6rem);
   --fs-h3: clamp(1.35rem, 2.4vw, 1.75rem);
   --fs-lead: clamp(1.05rem, 1.5vw, 1.22rem);
@@ -290,8 +290,15 @@ p {
 .link:hover {
   text-decoration-thickness: 2px;
 }
-.ext::after {
-  content: " \2197";
+.ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.ext svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
 }
 .icon-btn {
   display: inline-flex;
@@ -585,7 +592,7 @@ p {
 .hero {
   position: relative;
   overflow: hidden;
-  padding-block: clamp(3.5rem, 7vw, 6rem) clamp(3rem, 6vw, 5rem);
+  padding-block: clamp(2.75rem, 5vw, 4rem) clamp(2.5rem, 4vw, 3rem);
   background: linear-gradient(135deg, var(--bg-2), var(--bg) 70%);
 }
 .hero .container {
@@ -673,7 +680,7 @@ p {
 .hero-intro {
   margin: 0 0 var(--space-6);
   max-width: 38rem;
-  font-size: var(--fs-lead);
+  font-size: clamp(1rem, 1.35vw, 1.1rem);
   color: var(--ink-2);
 }
 .hero-ctas {
@@ -719,23 +726,20 @@ p {
   color: var(--muted);
   font-size: var(--fs-small);
 }
-.hero-assistant {
+.assistant-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
   gap: clamp(2rem, 6vw, 5rem);
-  margin-top: clamp(4rem, 8vw, 7rem);
-  padding-top: clamp(3rem, 5vw, 4rem);
-  border-top: 1px solid var(--line-2);
 }
-.hero-assistant-copy h2 {
+.assistant-copy h2 {
   margin-bottom: var(--space-4);
   max-width: 12ch;
   font-size: clamp(2rem, 3.8vw, 3rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
 }
-.hero-assistant-copy > p:last-child {
+.assistant-copy > p:last-child {
   max-width: 34ch;
   color: var(--ink-2);
   font-size: var(--fs-lead);
@@ -1030,6 +1034,10 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+.project-count {
+  margin: calc(-1 * var(--space-5)) 0 var(--space-5);
+  color: var(--ink-2);
 }
 .featured {
   display: grid;
@@ -2176,7 +2184,7 @@ ul.plain li::marker {
 }
 @media (max-width: 900px) {
   .hero-grid,
-  .hero-assistant,
+  .assistant-layout,
   .about-grid,
   .contact-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -2190,11 +2198,11 @@ ul.plain li::marker {
   .hero-visual {
     padding-block: var(--space-4);
   }
-  .hero-assistant {
+  .assistant-layout {
     gap: var(--space-6);
   }
-  .hero-assistant-copy h2,
-  .hero-assistant-copy > p:last-child {
+  .assistant-copy h2,
+  .assistant-copy > p:last-child {
     max-width: 30rem;
   }
   .feature-copy {
@@ -2241,9 +2249,6 @@ ul.plain li::marker {
   }
   .hero-links {
     font-size: 0.78rem;
-  }
-  .hero-assistant {
-    margin-top: var(--space-7);
   }
   .featured,
   .card-grid,

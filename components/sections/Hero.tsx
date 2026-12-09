@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { AskPanel } from "@/components/sections/AskPanel";
 import { ArrowRight, Code, Download, Mail, Pin, Profile } from "@/components/ui/Icons";
 import { ProfileCard } from "@/components/visuals/ProfileCard";
 import { profile } from "@/data/profile";
@@ -7,7 +6,7 @@ import { isEmail, isHttpUrl } from "@/lib/utils";
 
 const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function Hero({ resumeHref }: { resumeHref?: string }) {
+export function Hero({ resumeHref, projectCount }: { resumeHref?: string; projectCount: number }) {
   const { email, github, linkedin } = profile.links;
 
   return (
@@ -33,7 +32,7 @@ export function Hero({ resumeHref }: { resumeHref?: string }) {
             </p>
             <div className="hero-ctas rise" style={stagger(4)}>
               <a className="btn btn-primary" href="#projects">
-                See my work <ArrowRight />
+                {projectCount > 0 ? `Projects (${projectCount})` : "View projects"} <ArrowRight />
               </a>
               {resumeHref ? (
                 <a className="btn btn-secondary" href={resumeHref} target="_blank" rel="noopener noreferrer">
@@ -85,17 +84,6 @@ export function Hero({ resumeHref }: { resumeHref?: string }) {
           </div>
         </div>
 
-        <aside className="hero-assistant" aria-labelledby="assistant-intro-title">
-          <div className="hero-assistant-copy">
-            <p className="eyebrow">A portfolio you can talk to</p>
-            <h2 id="assistant-intro-title">Curious about my work?</h2>
-            <p>
-              Ask about my projects, experience or the tools I use. My assistant answers from the
-              information on this site.
-            </p>
-          </div>
-          <AskPanel name={profile.name} />
-        </aside>
       </div>
     </div>
   );

@@ -7,6 +7,10 @@ The Violet Creative design uses a light lavender canvas, purple typography, a de
 profile card and a plum contact section. A saved dark theme is also available. Portfolio content,
 project case studies, the assistant and contact integrations are kept in the existing Next.js app.
 
+Projects lead the page immediately after the introduction and short stats. The main button and
+category filters show exact project counts; **Project details** opens each complete case study.
+Experience, education, About and Skills follow, and the assistant has its own **Ask AI** section.
+
 **What it does**
 
 - Projects with case studies, category filters and illustrated covers (swap in real screenshots any time)

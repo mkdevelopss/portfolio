@@ -1,6 +1,7 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header, type NavItem } from "@/components/layout/Header";
 import { About } from "@/components/sections/About";
+import { Assistant } from "@/components/sections/Assistant";
 import { Contact } from "@/components/sections/Contact";
 import { GitHubRepos } from "@/components/sections/GitHubRepos";
 import { Hero } from "@/components/sections/Hero";
@@ -29,11 +30,12 @@ export default async function Home() {
   const completed = projects.filter((p) => p.status === "completed").length;
 
   const items: NavItem[] = [
-    { id: "about", label: "About" },
-    { id: "skills", label: "Skills" },
     { id: "projects", label: "Projects" },
     ...(github && repos.length > 0 ? [{ id: "github", label: "GitHub" }] : []),
     ...(hasJourney ? [{ id: "experience", label: "Experience" }] : []),
+    { id: "about", label: "About" },
+    { id: "skills", label: "Skills" },
+    { id: "assistant", label: "Ask AI" },
     { id: "contact", label: "Contact" },
   ];
 
@@ -45,19 +47,20 @@ export default async function Home() {
       <PointerGlow />
       <Header name={profile.name} shortName={profile.shortName} items={items} resumeHref={resumeHref} />
       <main id="main" tabIndex={-1}>
-        <Hero resumeHref={resumeHref} />
+        <Hero resumeHref={resumeHref} projectCount={projects.length} />
         <Stats
           repoCount={repoSource === "live" ? Math.min(repos.length, 9) : null}
           completed={completed}
           technologies={technologies.size}
         />
-        <About />
-        <Skills />
         <Projects projects={projects} />
         {github ? (
           <GitHubRepos repos={repos} profileUrl={github} username={env.githubUser} source={repoSource} />
         ) : null}
         {hasJourney ? <Journey experience={experience} education={profile.education} /> : null}
+        <About />
+        <Skills />
+        <Assistant name={profile.name} />
         <Contact resumeHref={resumeHref} />
       </main>
       <Footer
