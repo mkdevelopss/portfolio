@@ -9,10 +9,10 @@ interface StatsProps {
 /** Only exact counts that come straight from the data on this site. */
 export function Stats({ repoCount, completed, technologies }: StatsProps) {
   const items = [
-    ...(repoCount !== null ? [{ value: String(repoCount), label: "public repositories on GitHub" }] : []),
+    ...(repoCount !== null ? [{ value: String(repoCount), label: "public repositories featured here" }] : []),
     { value: String(completed), label: "completed projects on this page" },
     { value: String(technologies), label: "technologies used across projects" },
-    { value: "AI/ML", label: "intern at Devsinc, Lahore" },
+    { value: "AI/ML", label: "internship at Devsinc, Lahore" },
   ];
   return (
     <div className="container">

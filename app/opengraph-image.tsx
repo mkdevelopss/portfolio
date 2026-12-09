@@ -16,25 +16,25 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#edf0f3",
-          color: "#121c26",
+          background: "#f5efff",
+          color: "#29213d",
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 2, textTransform: "uppercase", color: "#55626e" }}>
+        <div style={{ fontSize: 26, letterSpacing: 2, textTransform: "uppercase", color: "#625875" }}>
           {profile.title}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
-            style={{ display: "flex", fontSize: 132, fontWeight: 700, lineHeight: 1, letterSpacing: -4 }}
+            style={{ display: "flex", fontSize: 112, fontWeight: 700, lineHeight: 1, letterSpacing: -4, color: "#7040b7" }}
           >
             {profile.name}
-            <span style={{ color: "#bc3f0b" }}>.</span>
+            <span style={{ color: "#29213d" }}>.</span>
           </div>
-          <div style={{ marginTop: 28, fontSize: 38, maxWidth: 900, color: "#2c3945" }}>
+          <div style={{ marginTop: 28, fontSize: 38, maxWidth: 900, color: "#625875" }}>
             {profile.headline}
           </div>
         </div>
-        <div style={{ height: 6, width: 160, background: "#bc3f0b" }} />
+        <div style={{ height: 8, width: 160, background: "#7040b7", borderRadius: 4 }} />
       </div>
     ),
     size,

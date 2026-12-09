@@ -41,7 +41,7 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
 
   // Closes the full-screen menu if the window grows past the mobile layout.
   useEffect(() => {
-    const query = window.matchMedia("(min-width: 861px)");
+    const query = window.matchMedia("(min-width: 1081px)");
     const onChange = () => {
       if (query.matches) dialogRef.current?.close();
     };

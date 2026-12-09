@@ -32,10 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F4F6F9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0A0E14" },
-  ],
+  themeColor: "#7040b7",
 };
 
 /** Sets a saved theme before first paint so there is no flash of the wrong one. */

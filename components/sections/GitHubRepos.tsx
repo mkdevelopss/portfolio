@@ -36,17 +36,17 @@ export function GitHubRepos({ repos, profileUrl, username, source }: GitHubRepos
       <div className="container">
         <div className="section-head">
           <div>
-            <p className="eyebrow">Open source</p>
+            <p className="eyebrow">Code &amp; experiments</p>
             <h2 id="github-title">On GitHub</h2>
             <p>
               {source === "live"
                 ? "Public repositories, pulled straight from GitHub and refreshed every hour."
-                : "A few public repositories. The full list loads from GitHub on the live site."}
+                : "A selection of my public repositories. Visit my GitHub profile for the latest projects."}
             </p>
           </div>
           <div className="gh-head-meta">
             <span className="live-pill" data-live={source === "live"}>
-              {source === "live" ? "Live from GitHub" : "Cached list"}
+              {source === "live" ? "Live from GitHub" : "Selected repositories"}
             </span>
             <a className="btn btn-secondary" href={profileUrl} target="_blank" rel="noopener noreferrer">
               @{username} <ArrowUpRight />

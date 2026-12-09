@@ -1,25 +1,20 @@
 import type { CSSProperties } from "react";
 import { AskPanel } from "@/components/sections/AskPanel";
-import { ArrowRight, Code, Download, Mail, Profile } from "@/components/ui/Icons";
-import { NeuralCanvas } from "@/components/visuals/NeuralCanvas";
+import { ArrowRight, Code, Download, Mail, Pin, Profile } from "@/components/ui/Icons";
+import { ProfileCard } from "@/components/visuals/ProfileCard";
 import { profile } from "@/data/profile";
 import { isEmail, isHttpUrl } from "@/lib/utils";
 
 const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export function Hero({ resumeHref }: { resumeHref?: string }) {
-  const [first, ...rest] = profile.name.split(" ");
-  const last = rest.join(" ");
   const { email, github, linkedin } = profile.links;
 
   return (
     <div id="top" className="hero">
-      <div className="hero-bg" aria-hidden="true">
-        <NeuralCanvas />
-      </div>
       <div className="container">
         <div className="hero-grid">
-          <div>
+          <div className="hero-copy">
             {profile.availability.open ? (
               <p className="availability rise" style={stagger(0)}>
                 <span className="dot" aria-hidden="true" />
@@ -27,16 +22,11 @@ export function Hero({ resumeHref }: { resumeHref?: string }) {
               </p>
             ) : null}
             <h1 className="rise" style={stagger(1)}>
-              {first}
-              {last ? (
-                <>
-                  <br />
-                  <span className="accent">{last}</span>
-                </>
-              ) : null}
+              <span className="hero-greeting">Hi, I’m</span>
+              <span className="accent">{profile.name}.</span>
             </h1>
             <p className="hero-title rise" style={stagger(2)}>
-              I build <em>machine learning models</em> and the full-stack apps that put them to use.
+              {profile.title}
             </p>
             <p className="hero-intro rise" style={stagger(3)}>
               {profile.intro}
@@ -78,12 +68,34 @@ export function Hero({ resumeHref }: { resumeHref?: string }) {
                 </li>
               ) : null}
             </ul>
+            {profile.location ? (
+              <p className="hero-location rise" style={stagger(5)}>
+                <Pin /> Based in {profile.location}
+              </p>
+            ) : null}
           </div>
 
-          <div className="rise" style={stagger(3)}>
-            <AskPanel name={profile.name} />
+          <div className="hero-visual rise" style={stagger(2)}>
+            <ProfileCard
+              name={profile.name}
+              initials={profile.shortName}
+              title={profile.title}
+              location={profile.location}
+            />
           </div>
         </div>
+
+        <aside className="hero-assistant" aria-labelledby="assistant-intro-title">
+          <div className="hero-assistant-copy">
+            <p className="eyebrow">A portfolio you can talk to</p>
+            <h2 id="assistant-intro-title">Curious about my work?</h2>
+            <p>
+              Ask about my projects, experience or the tools I use. My assistant answers from the
+              information on this site.
+            </p>
+          </div>
+          <AskPanel name={profile.name} />
+        </aside>
       </div>
     </div>
   );

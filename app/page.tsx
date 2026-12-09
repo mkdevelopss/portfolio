@@ -29,11 +29,11 @@ export default async function Home() {
   const completed = projects.filter((p) => p.status === "completed").length;
 
   const items: NavItem[] = [
+    { id: "about", label: "About" },
+    { id: "skills", label: "Skills" },
     { id: "projects", label: "Projects" },
     ...(github && repos.length > 0 ? [{ id: "github", label: "GitHub" }] : []),
     ...(hasJourney ? [{ id: "experience", label: "Experience" }] : []),
-    { id: "about", label: "About" },
-    { id: "skills", label: "Skills" },
     { id: "contact", label: "Contact" },
   ];
 
@@ -44,25 +44,25 @@ export default async function Home() {
       </a>
       <PointerGlow />
       <Header name={profile.name} shortName={profile.shortName} items={items} resumeHref={resumeHref} />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero resumeHref={resumeHref} />
         <Stats
-          repoCount={repoSource === "live" ? repos.length : null}
+          repoCount={repoSource === "live" ? Math.min(repos.length, 9) : null}
           completed={completed}
           technologies={technologies.size}
         />
+        <About />
+        <Skills />
         <Projects projects={projects} />
         {github ? (
           <GitHubRepos repos={repos} profileUrl={github} username={env.githubUser} source={repoSource} />
         ) : null}
         {hasJourney ? <Journey experience={experience} education={profile.education} /> : null}
-        <About />
-        <Skills />
         <Contact resumeHref={resumeHref} />
       </main>
       <Footer
         name={profile.name}
-        descriptor="AI/ML intern and software engineering student in Lahore, building machine learning models and the apps around them."
+        descriptor="Software engineering student in Lahore, building machine learning models and the apps around them."
         items={items}
         email={isEmail(profile.links.email ?? "") ? profile.links.email : undefined}
         github={github}
