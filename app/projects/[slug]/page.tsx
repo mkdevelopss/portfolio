@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ProjectCover } from "@/components/visuals/ProjectCover";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { ArrowRight, ArrowUpRight, Download } from "@/components/ui/Icons";
+import { ArrowRight, ArrowUpRight } from "@/components/ui/Icons";
 import { projects as baseProjects, categoryLabels } from "@/data/projects";
 import type { Project } from "@/data/types";
 import { profile } from "@/data/profile";
@@ -105,8 +105,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const sections = [
     project.problem && ["challenge", "The challenge"],
     project.motivation && ["motivation", "Why this matters"],
+    project.audience && ["audience", "Who it is for"],
     project.solution && ["approach", "My approach"],
     project.features.length > 0 && ["features", "What I built"],
+    project.contribution && ["contribution", "My contribution"],
     project.decisions?.length && ["decisions", "Engineering decisions"],
     project.challenges?.length && ["tradeoffs", "Challenges"],
     project.results?.length && ["results", "Results"],
