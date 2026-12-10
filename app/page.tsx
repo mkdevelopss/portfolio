@@ -9,6 +9,7 @@ import { Journey } from "@/components/sections/Journey";
 import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { Stats } from "@/components/sections/Stats";
+import { QuickLinks } from "@/components/sections/QuickLinks";
 import { PointerGlow } from "@/components/ui/PointerGlow";
 import { experience } from "@/data/experience";
 import { profile } from "@/data/profile";
@@ -28,6 +29,7 @@ export default async function Home() {
 
   const technologies = new Set(projects.flatMap((p) => p.technologies.map((t) => t.toLowerCase())));
   const completed = projects.filter((p) => p.status === "completed").length;
+  const heroProject = projects.find((p) => p.slug === "groq-chatbot") ?? projects.find((p) => p.featured) ?? projects[0];
 
   const items: NavItem[] = [
     { id: "projects", label: "Projects" },
@@ -46,14 +48,16 @@ export default async function Home() {
       </a>
       <PointerGlow />
       <Header name={profile.name} shortName={profile.shortName} items={items} resumeHref={resumeHref} />
-      <main id="main" tabIndex={-1}>
-        <Hero resumeHref={resumeHref} projectCount={projects.length} />
+      <main id="main" className="vp-main" tabIndex={-1}>
+        <Hero resumeHref={resumeHref} projectCount={projects.length} featuredProject={heroProject} />
         <Stats
+          projectCount={projects.length}
           repoCount={repoSource === "live" ? Math.min(repos.length, 9) : null}
           completed={completed}
           technologies={technologies.size}
         />
         <Projects projects={projects} />
+        <QuickLinks />
         {github ? (
           <GitHubRepos repos={repos} profileUrl={github} username={env.githubUser} source={repoSource} />
         ) : null}

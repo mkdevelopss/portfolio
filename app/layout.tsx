@@ -3,6 +3,7 @@ import "@fontsource-variable/bricolage-grotesque/wght.css";
 import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./globals.css";
+import "./violet-pro.css";
 import { profile } from "@/data/profile";
 import { getSiteUrl, isHttpUrl } from "@/lib/utils";
 
