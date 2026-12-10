@@ -34,7 +34,7 @@ function Links({ project, onOpen, primary }: { project: Project; onOpen: (p: Pro
   return (
     <div className="row-actions">
       <button type="button" className={primary ? "btn btn-primary" : "btn btn-ghost"} onClick={() => onOpen(project)}>
-        Case study<span className="sr-only"> for {project.title}</span> <ArrowRight />
+        Project details<span className="sr-only"> for {project.title}</span> <ArrowRight />
       </button>
       {demo ? (
         <a className="text-link" href={demo} target="_blank" rel="noopener noreferrer">
@@ -78,7 +78,7 @@ export function Projects({ projects }: { projects: Project[] }) {
           {categories.length > 1 ? (
             <div className="filters" role="group" aria-label="Filter projects by category">
               <button type="button" className="chip" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
-                All
+                All ({projects.length})
               </button>
               {categories.map((category) => (
                 <button
@@ -88,14 +88,14 @@ export function Projects({ projects }: { projects: Project[] }) {
                   aria-pressed={filter === category}
                   onClick={() => setFilter(category)}
                 >
-                  {categoryLabels[category]}
+                  {categoryLabels[category]} ({projects.filter((project) => project.category === category).length})
                 </button>
               ))}
             </div>
           ) : null}
         </div>
-        <p className="sr-only" aria-live="polite">
-          Showing {visible.length} {visible.length === 1 ? "project" : "projects"}
+        <p className="label project-count" role="status" aria-live="polite" aria-atomic="true">
+          Showing {visible.length} of {projects.length} {projects.length === 1 ? "project" : "projects"}
         </p>
 
         {featured.length > 0 ? (
@@ -126,7 +126,7 @@ export function Projects({ projects }: { projects: Project[] }) {
           <>
             {featured.length > 0 ? (
               <div className="more-head">
-                <h3>More projects</h3>
+                <h3>More projects ({supporting.length})</h3>
               </div>
             ) : null}
             <div className="card-grid">

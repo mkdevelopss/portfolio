@@ -7,12 +7,12 @@ import type { Profile } from "./types";
 export const profile: Profile = {
   name: "Muzammil Khalid",
   shortName: "MK",
-  title: "AI/ML intern at Devsinc · Software engineering student",
+  title: "Software engineering student · AI/ML experience at Devsinc",
   headline: "I build machine learning models and the full-stack apps that put them to use.",
   intro:
-    "Software engineering student at UMT and AI/ML intern at Devsinc in Lahore. I build LLM apps with FastAPI, train deep learning models in PyTorch and TensorFlow, and ship web apps people can use.",
+    "Software engineering student at UMT in Lahore, with AI/ML experience at Devsinc. I build LLM apps with FastAPI, train deep learning models in PyTorch and TensorFlow, and ship web apps people can use.",
   about: [
-    "I am a fifth-semester BS Software Engineering student at UMT, graduating in February 2028, and an AI/ML intern at Devsinc, working with a professional engineering team.",
+    "I am a BS Software Engineering student at UMT, graduating in February 2028. My AI/ML experience at Devsinc includes working with a professional engineering team.",
     "I learn by building. My recent work covers a Groq-powered chatbot running live on Render, GAN and DCGAN image generators trained from scratch, and SpanScaleNet, a CNN architecture I am designing and testing for a research paper.",
     "I want to become a full-stack AI developer: someone who can take a model from a notebook to a product people use, and later move toward research on how those models are built.",
   ],
@@ -57,7 +57,7 @@ export const profile: Profile = {
     "Full-stack AI products",
   ],
   now: [
-    { label: "Interning", value: "AI/ML intern at Devsinc, Lahore" },
+    { label: "Building", value: "LLM apps and full-stack AI projects" },
     { label: "Researching", value: "SpanScaleNet, a new CNN architecture" },
     { label: "Learning", value: "Karpathy's Zero to Hero and NLP" },
   ],

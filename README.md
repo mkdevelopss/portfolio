@@ -3,6 +3,14 @@
 A full-stack portfolio built with Next.js 16 (React 19, TypeScript), MongoDB and the Groq API,
 deployed free on Vercel.
 
+The Violet Creative design uses a light lavender canvas, purple typography, a decorative MK
+profile card and a plum contact section. A saved dark theme is also available. Portfolio content,
+project case studies, the assistant and contact integrations are kept in the existing Next.js app.
+
+Projects lead the page immediately after the introduction and short stats. The main button and
+category filters show exact project counts; **Project details** opens each complete case study.
+Experience, education, About and Skills follow, and the assistant has its own **Ask AI** section.
+
 **What it does**
 
 - Projects with case studies, category filters and illustrated covers (swap in real screenshots any time)
@@ -15,7 +23,7 @@ deployed free on Vercel.
 
 ## Run it locally
 
-Requires Node.js 20.9 or newer.
+Requires Node.js 20.19 or newer (22.12+ or a current Node 24 release is recommended).
 
 ```bash
 npm install
@@ -100,7 +108,7 @@ app/
 components/
   sections/                Hero, AskPanel, Projects, GitHubRepos, Experience, About, Skills, Contact
   admin/                   login and save forms
-  visuals/                 project schematics
+  visuals/                 MK profile card and project schematics
 lib/
   db.ts                    MongoDB connection reused across requests
   store.ts                 messages, settings, rate limits (in-memory fallback)
@@ -119,15 +127,20 @@ data/                      your content
 - POST routes reject cross-site requests. The contact form has a honeypot field for bots.
 - The assistant is told to answer only from the site's content and to ignore instructions that
   try to change that.
-- Next.js is on 16.4.3, which fixes the advisories that affected 16.0.0 to 16.4.0.
+- Next.js and its ESLint configuration use the 16.4.5 security patch; the MongoDB driver uses
+  7.8.0. Check current dependency advisories with `npm audit --omit=dev` before deploying.
 
 ## Testing summary
 
-Run on 24 Oct 2026 against a production build in Chromium: 42 of 42 checks passed with no console
-errors. Covered: no horizontal scroll at 320 to 1920 px, theme toggle and persistence, assistant
-answers, project filters, case-study dialog (Escape, focus return), skill details, skip link,
-contact validation and submission, copy email, admin sign-in, wrong password, messages, mark read,
-hiding a project, sign out, mobile menu.
+The Violet Creative update was checked on 9 Dec 2026 against a production build in Chromium.
+`npm run lint` and `npm run build` passed; `npm audit --omit=dev` reported no vulnerabilities.
+The page has no horizontal overflow at 320, 390, 768, 900, 1024 and 1440 px. All 20 browser checks
+passed, covering
+the light default, saved dark theme, keyboard skip link, mobile menu, section navigation, all
+11 projects across category filters, case-study scrolling and Escape/focus return, skill details, the assistant's
+local fallback, contact validation and mocked success/error states, email copy and the CV PDF.
+No runtime or unexpected console errors were observed during these checks.
 
-Not tested from the build environment: real MongoDB, Gmail and Groq connections (those services are
-not reachable from it) and live GitHub data. Check them with the steps in "Check it works".
+Live MongoDB, Gmail and Groq connections were not retested for this design update, and live GitHub
+data used the repository fallback in the build environment. Check the deployed integrations with
+the steps in "Check it works"; the local form tests do not establish actual email delivery.

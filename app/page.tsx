@@ -1,6 +1,7 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header, type NavItem } from "@/components/layout/Header";
 import { About } from "@/components/sections/About";
+import { Assistant } from "@/components/sections/Assistant";
 import { Contact } from "@/components/sections/Contact";
 import { GitHubRepos } from "@/components/sections/GitHubRepos";
 import { Hero } from "@/components/sections/Hero";
@@ -8,6 +9,7 @@ import { Journey } from "@/components/sections/Journey";
 import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { Stats } from "@/components/sections/Stats";
+import { QuickLinks } from "@/components/sections/QuickLinks";
 import { PointerGlow } from "@/components/ui/PointerGlow";
 import { experience } from "@/data/experience";
 import { profile } from "@/data/profile";
@@ -27,6 +29,7 @@ export default async function Home() {
 
   const technologies = new Set(projects.flatMap((p) => p.technologies.map((t) => t.toLowerCase())));
   const completed = projects.filter((p) => p.status === "completed").length;
+  const heroProject = projects.find((p) => p.slug === "groq-chatbot") ?? projects.find((p) => p.featured) ?? projects[0];
 
   const items: NavItem[] = [
     { id: "projects", label: "Projects" },
@@ -34,6 +37,7 @@ export default async function Home() {
     ...(hasJourney ? [{ id: "experience", label: "Experience" }] : []),
     { id: "about", label: "About" },
     { id: "skills", label: "Skills" },
+    { id: "assistant", label: "Ask AI" },
     { id: "contact", label: "Contact" },
   ];
 
@@ -44,25 +48,28 @@ export default async function Home() {
       </a>
       <PointerGlow />
       <Header name={profile.name} shortName={profile.shortName} items={items} resumeHref={resumeHref} />
-      <main id="main">
-        <Hero resumeHref={resumeHref} />
+      <main id="main" className="vp-main" tabIndex={-1}>
+        <Hero resumeHref={resumeHref} projectCount={projects.length} featuredProject={heroProject} />
         <Stats
-          repoCount={repoSource === "live" ? repos.length : null}
+          projectCount={projects.length}
+          repoCount={repoSource === "live" ? Math.min(repos.length, 9) : null}
           completed={completed}
           technologies={technologies.size}
         />
         <Projects projects={projects} />
+        <QuickLinks />
         {github ? (
           <GitHubRepos repos={repos} profileUrl={github} username={env.githubUser} source={repoSource} />
         ) : null}
         {hasJourney ? <Journey experience={experience} education={profile.education} /> : null}
         <About />
         <Skills />
+        <Assistant name={profile.name} />
         <Contact resumeHref={resumeHref} />
       </main>
       <Footer
         name={profile.name}
-        descriptor="AI/ML intern and software engineering student in Lahore, building machine learning models and the apps around them."
+        descriptor="Software engineering student in Lahore, building machine learning models and the apps around them."
         items={items}
         email={isEmail(profile.links.email ?? "") ? profile.links.email : undefined}
         github={github}
