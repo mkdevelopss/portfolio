@@ -1,8 +1,18 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/utils";
+import { getSettings } from "@/lib/store";
+import { applyProjectOverrides } from "@/lib/content";
 
-/** Empty until a production URL is configured, because a sitemap needs absolute URLs. */
-export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = getSiteUrl();
-  return siteUrl ? [{ url: siteUrl, changeFrequency: "monthly", priority: 1 }] : [];
+/** Public routes are indexable and project pages receive their own sitemap entries. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const siteUrl = getSiteUrl() || "https://muzammil-khalid.vercel.app";
+  const projects = applyProjectOverrides(await getSettings());
+  return [
+    { url: siteUrl, changeFrequency: "monthly", priority: 1 },
+    ...projects.map((project) => ({
+      url: siteUrl + "/projects/" + project.slug,
+      changeFrequency: "monthly" as const,
+      priority: project.featured ? 0.85 : 0.7,
+    })),
+  ];
 }

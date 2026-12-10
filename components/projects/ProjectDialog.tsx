@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import Link from "next/link";
 import { ProjectCover } from "@/components/visuals/ProjectCover";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -139,6 +140,7 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
               </Block>
             ) : null}
 
+            <div className="vp-dialog-case-action"><Link className="btn btn-primary" href={`/projects/${project.slug}`} onClick={() => ref.current?.close()}>Read complete case study →</Link></div>
             {repo || demo ? (
               <div className="row-actions">
                 {repo ? <ExternalLink href={repo}>Source code</ExternalLink> : null}
