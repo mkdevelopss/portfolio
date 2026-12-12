@@ -5,6 +5,7 @@ import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./globals.css";
 import "./violet-pro.css";
 import "./project-discovery.css";
+import "./contact-enhancements.css";
 import { profile } from "@/data/profile";
 import { getSiteUrl, isHttpUrl } from "@/lib/utils";
 

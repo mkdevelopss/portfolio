@@ -1,0 +1,9 @@
+.vp-direct-contact {justify-content:center;min-height:22rem;background:linear-gradient(145deg,#493168,#2c1c43);border-color:#71508c;color:#fff;position:relative;overflow:hidden}
+.vp-direct-contact:after {content:"✳";position:absolute;right:-.5rem;top:-3rem;color:rgba(223,242,171,.1);font-size:13rem;line-height:1;pointer-events:none}
+.vp-direct-contact > * {position:relative;z-index:1}
+.vp-direct-contact .label {color:#e2fa9b}
+.vp-direct-contact h3 {color:#fff;font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.1;letter-spacing:-.04em;margin:.4rem 0 0}
+.vp-direct-contact p {color:#e9dff2;line-height:1.65;margin:0}
+.vp-direct-contact .btn {align-self:flex-start;background:#dff2ab;color:#2b1844;border-color:#dff2ab;box-shadow:none}
+.vp-direct-contact .btn:hover {background:#edfacb}
+.vp-direct-contact .vp-contact-note {font-size:.76rem;color:#d1bde3;padding-top:.75rem;border-top:1px solid #71508c}
