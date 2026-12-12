@@ -127,21 +127,8 @@ const intro: Step[][] = [
 ];
 
 const textTargets =
-  "main section:not(.orbit) h2,.closing-note,.section-head .eyebrow,.reel-heading .eyebrow,.lab-kicker";
+  "main section:not(.orbit) h2,.closing-note,.section-head .eyebrow";
 const parts = [
-  ".reel-frame",
-  ".reel-nav button",
-  ".reel-caption",
-  ".reel-controls",
-  "#projects .filters",
-  ".vp-project-tools",
-  ".feature-cover",
-  ".feature-copy",
-  "#projects article.card",
-  ".vp-stats > div",
-  ".experiments > article",
-  ".vp-quicklinks > a",
-  ".repo-grid .repo",
   ".journey-card",
   ".portrait",
   ".about-copy",
@@ -263,7 +250,7 @@ export function CursorCrew() {
       const { element: el, mode, duration } = task;
       const age = now - task.start;
       if (age < 0) return;
-      const preview = el.matches(".sculpture,.reel-frame");
+      const preview = el.matches(".sculpture");
       const travel = el.closest(".orbit,.site-header") ? 310 : 220;
       const write = mode === "write";
       task.from ??= editor.point;
@@ -383,9 +370,7 @@ export function CursorCrew() {
           const write = el.matches(textTargets);
           const time = write
             ? Math.min(1350, Math.max(510, (el.textContent?.length || 0) * 41))
-            : el.matches(".reel-frame")
-              ? 630
-              : 415;
+            : 415;
           // Stagger neighbouring items so each handle has its own rhythm.
           const delay = el.matches(".closing-mail,.closing-links")
             ? 610 + offset
@@ -447,10 +432,26 @@ export function CursorCrew() {
         if (!editor.queue.length) park(editor, i, now);
       });
       document.querySelectorAll(textTargets + "," + parts).forEach((el) => {
-        if (!seen.has(el)) observer.observe(el);
+        if (!el.closest(".portfolio-work") && !seen.has(el))
+          observer.observe(el);
       });
       schedule();
     }
+    // Rest the entire crew while visitors browse project previews.
+    const work = document.querySelector(".portfolio-work");
+    let viewingWork = false;
+    const syncQuietZone = () => {
+      layer.toggleAttribute("data-quiet", viewingWork && scrollY > 100);
+    };
+    const quietZone = new IntersectionObserver(
+      ([entry]) => {
+        viewingWork = entry.isIntersecting;
+        syncQuietZone();
+      },
+      { rootMargin: "-100px 0px -140px" },
+    );
+    if (work) quietZone.observe(work);
+
     const monitor = new MutationObserver(sync);
     monitor.observe(study, {
       attributes: true,
@@ -470,6 +471,7 @@ export function CursorCrew() {
         settle();
     };
     const scroll = () => {
+      syncQuietZone();
       if (
         enabled &&
         scrollY > innerHeight * 0.3 &&
@@ -489,6 +491,7 @@ export function CursorCrew() {
       enabled = false;
       settle();
       monitor.disconnect();
+      quietZone.disconnect();
       observer.disconnect();
       if (hidden) CSS.highlights.delete("pending-ink");
       window.removeEventListener("resize", resize);

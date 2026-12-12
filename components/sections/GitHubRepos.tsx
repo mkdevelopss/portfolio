@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { Project } from "@/data/types";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, Repo, Star } from "@/components/ui/Icons";
-import { Reveal } from "@/components/ui/Reveal";
+import { PreviewRow } from "@/components/projects/PreviewRow";
 import type { Repo as RepoData } from "@/lib/github";
 import { isHttpUrl } from "@/lib/utils";
 
@@ -49,11 +49,6 @@ export function GitHubRepos({ projects, repos, profileUrl, username, source }: G
           <div>
             <p className="eyebrow">Code &amp; experiments</p>
             <h2 id="github-title">On GitHub</h2>
-            <p>
-              {source === "live"
-                ? "Public repositories, pulled straight from GitHub and refreshed every hour."
-                : "A selection of my public repositories. Visit my GitHub profile for the latest projects."}
-            </p>
           </div>
           <div className="gh-head-meta">
             <span className="live-pill" data-live={source === "live"}>
@@ -65,12 +60,11 @@ export function GitHubRepos({ projects, repos, profileUrl, username, source }: G
             </a>
           </div>
         </div>
-        <Reveal>
-          <ul className="repo-grid">
+        <PreviewRow name="repositories" count={repos.length}>
             {repos.map((repo) => {
               const cover = covers.get(repo.url.toLowerCase());
               return (
-              <li key={repo.name} className="repo spot">
+              <li key={repo.name} className="repo">
                 {cover && (
                   <a href={repo.url} className="repo-shot" target="_blank" rel="noopener noreferrer" aria-label={`Open ${repo.name} on GitHub`}>
                     <Image {...cover} alt={cover.alt} unoptimized />
@@ -122,8 +116,7 @@ export function GitHubRepos({ projects, repos, profileUrl, username, source }: G
                 </div>
               </li>
             );})}
-          </ul>
-        </Reveal>
+        </PreviewRow>
       </div>
     </section>
   );

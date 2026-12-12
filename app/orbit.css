@@ -190,9 +190,7 @@
 .reel-caption p {margin:.28rem 0 0;font-size:.9rem;color:var(--muted)}
 .reel-caption .talk {flex-shrink:0;color:var(--ink)}
 @media(prefers-reduced-motion:no-preference) {
-  .reel-frame {transform:rotateX(var(--rx,1deg)) rotateY(var(--ry,-3deg));transition:transform .42s ease-out}
-  .reel-screen img {transition:opacity .55s,transform .8s;transform:scale(1.04)}
-  .reel-screen img[data-current=true] {transform:none}
+  .reel-screen img {transition:opacity .35s}
 }
 @media(max-width:800px){
   :root {--header-h:4rem}
@@ -332,4 +330,84 @@
 .crew-pointer[data-idle] {opacity:.63}
 @media(max-width:980px){
   .crew-pointer[data-idle] {opacity:.46}
+}
+
+/* The project galleries stay still until the visitor navigates them. */
+.cursor-crew[data-quiet] {visibility:hidden}
+.portfolio-work :is(#projects,#github) :is(h2,article,.eyebrow,li) {animation:none}
+.vp-main .portfolio-work :is(#projects,#github) {padding-block:clamp(2.5rem,4vw,4rem)}
+.portfolio-work #github .section-head {margin-bottom:.75rem}
+.archive-tools {display:flex;gap:.55rem;min-width:0}
+.archive-tools select {display:none}
+.archive-tools .vp-project-search {min-width:0;width:min(34vw,22rem)}
+.preview-controls {display:flex;align-items:center;gap:.6rem;margin:1rem 0}
+.preview-controls span {color:var(--ink-2);font:500 .82rem var(--f-mono)}
+.preview-progress {flex:1;margin:0 .6rem;height:3px;border-radius:4px;background:var(--line);position:relative}
+.preview-progress i {position:absolute;height:100%;border-radius:4px;background:var(--orbit)}
+.preview-controls button {
+  display:grid;place-items:center;border-radius:50%;width:44px;height:44px;
+  border:1px solid var(--line-2);background:var(--surface);color:var(--ink);cursor:pointer
+}
+.preview-controls button:disabled {opacity:.38;cursor:default}
+.preview-controls button:enabled:hover {color:var(--orbit);border-color:currentColor}
+.preview-controls button:first-of-type svg {rotate:180deg}
+.preview-controls svg {width:19px;height:19px}
+.preview-track {
+  --space:1.1rem;position:relative;display:grid;grid-auto-flow:column;
+  grid-auto-columns:calc((100% - 2 * var(--space))/3);gap:var(--space);
+  overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+  list-style:none;margin:0;padding:0;scrollbar-width:none
+}
+.preview-track::-webkit-scrollbar {display:none}
+.preview-track > li {scroll-snap-align:start;min-width:0}
+.preview-track .repo {box-shadow:none;padding:1rem}
+.preview-track .repo:hover {transform:none}
+.preview-track .repo p {display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;flex:0 1 auto}
+.preview-track .repo .repo-meta {margin-top:auto}
+.preview-track :focus-visible {outline-offset:-2px}
+.archive-card {
+  padding:.85rem;border-radius:20px;display:flex;height:100%;flex-direction:column;
+  border:1px solid var(--vp-border);background:var(--vp-card)
+}
+.archive-card .work-preview {
+  cursor:pointer;display:block;border:0;padding:0;border-radius:12px;
+  background:transparent;flex:none;width:100%
+}
+.archive-card .cover {border-radius:inherit}
+.archive-card .meta-row {margin:1rem .2rem .6rem;gap:.6rem}
+.archive-card .meta-row .label {font-size:.66rem}
+.archive-card h3 {font:700 clamp(1.22rem,1.55vw,1.6rem)/1.12 var(--f-display);letter-spacing:-.035em;margin:0 .2rem}
+.archive-card a {color:inherit;text-decoration:none}
+.archive-card a:hover {color:var(--orbit)}
+.archive-card p {margin:.55rem .2rem 1rem;font-size:.93rem;line-height:1.5;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.archive-links {display:flex;align-items:center;gap:.3rem .9rem;flex-wrap:wrap;margin-top:auto;border-top:1px solid var(--line);padding-top:.7rem}
+.archive-links a,.archive-links button {display:inline-flex;align-items:center;gap:.15rem;min-height:40px;font-family:inherit;font-size:.83rem;font-weight:600}
+.archive-links svg {width:15px;height:15px}
+.archive-links button {background:var(--accent-soft);color:var(--orbit);border:1px solid var(--vp-border);border-radius:999px;padding:0 .85rem;cursor:pointer}
+.archive-links button:hover {border-color:currentColor}
+@media(max-width:1120px) {
+  .preview-track {grid-auto-columns:calc((100% - var(--space))/2)}
+}
+@media(max-width:760px) {
+  .vp-main .portfolio-work :is(#projects,#github) {padding-block:2rem}
+  .portfolio-work :is(#projects,#github) .eyebrow,.portfolio-work #github .live-pill {display:none}
+  .portfolio-work #github .section-head {align-items:center;gap:.5rem}
+  .portfolio-work #github .gh-head-meta .btn {padding:.4rem .7rem;min-height:40px;font-size:.78rem}
+  .archive-tools {width:100%}
+  .archive-tools .vp-project-search {padding:0 .72rem;gap:.4rem}
+  .archive-tools .vp-project-search input {font-size:1rem}
+  .archive-tools .vp-project-search input::placeholder {font-size:.8rem}
+  .archive-tools select {display:block;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:2rem;padding:0 .55rem;width:32%;font:inherit;font-size:.83rem}
+  .vp-main #projects .filters {display:none}
+  .preview-controls {margin:.75rem 0;gap:.45rem}
+  .preview-controls span {font-size:.74rem}
+  .preview-track {--space:.8rem;grid-auto-columns:100%}
+  .preview-track .repo,.archive-card {padding:.7rem}
+  .archive-links {gap:.25rem .7rem}
+  .archive-links a,.archive-links button {font-size:.8rem}
+  .archive-links button {padding:0 .7rem}
+}
+@media print {
+  .preview-track {display:grid;grid-auto-flow:row;grid-template-columns:1fr 1fr;overflow:visible}
+  .preview-controls {display:none}
 }

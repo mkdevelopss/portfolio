@@ -53,19 +53,21 @@ export default async function Home() {
       <CursorCrew />
       <main id="main" className="vp-main" tabIndex={-1}>
         <Hero resumeHref={resumeHref} hasLiveSites={liveProjects.length > 0} />
-        {liveProjects.length > 0 && <Showcase projects={liveProjects} />}
-        <Projects projects={projects} />
-        <Stats
-          projectCount={projects.length}
-          repoCount={repoSource === "live" ? repos.length : null}
-          completed={completed}
-          technologies={technologies.size}
-        />
-        <Workshop food={projects.some(p=>p.slug==="fooddora")} market={projects.some(p=>p.slug==="marketbid")} />
-        <QuickLinks />
-        {github ? (
-          <GitHubRepos projects={projects} repos={repos} profileUrl={github} username={env.githubUser} source={repoSource} />
-        ) : null}
+        <div className="portfolio-work">
+          {liveProjects.length > 0 && <Showcase projects={liveProjects} />}
+          <Projects projects={projects} />
+          <Stats
+            projectCount={projects.length}
+            repoCount={repoSource === "live" ? repos.length : null}
+            completed={completed}
+            technologies={technologies.size}
+          />
+          <Workshop food={projects.some(p=>p.slug==="fooddora")} market={projects.some(p=>p.slug==="marketbid")} />
+          <QuickLinks />
+          {github ? (
+            <GitHubRepos projects={projects} repos={repos} profileUrl={github} username={env.githubUser} source={repoSource} />
+          ) : null}
+        </div>
         {hasJourney ? <Journey experience={experience} education={profile.education} /> : null}
         <About />
         <Skills />
