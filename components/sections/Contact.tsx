@@ -98,7 +98,7 @@ export function Contact({ resumeHref }: { resumeHref?: string }) {
                   ) : <p>Contact details are being updated.</p>}
                   <p className="vp-contact-note">Direct email is available now. The on-site form will appear once secure message delivery is configured.</p>
                 </div>
-              )
+              )}
             </div>
           </div>
         </Reveal>
