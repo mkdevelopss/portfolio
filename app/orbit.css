@@ -332,8 +332,16 @@
   .crew-pointer[data-idle] {opacity:.46}
 }
 
-/* The project galleries stay still until the visitor navigates them. */
-.cursor-crew[data-quiet] {visibility:hidden}
+/* Leave the original slot in the layout while the cursor fits its preview. */
+.portfolio-work [data-staged="fit"] {
+  opacity:1!important;
+  background:radial-gradient(circle,var(--line-2) 1px,transparent 1px) 0 0/14px 14px,var(--surface);
+  outline:1px dashed var(--vp-border);outline-offset:-1px;
+}
+.portfolio-work [data-staged="fit"] > * {opacity:0!important}
+.portfolio-work [data-fitting] {transform-origin:top left}
+.portfolio-work [data-fitting] img {transition:none}
+.portfolio-work .lab :is(h2,h3) {animation:none}
 .portfolio-work :is(#projects,#github) :is(h2,article,.eyebrow,li) {animation:none}
 .vp-main .portfolio-work :is(#projects,#github) {padding-block:clamp(2.5rem,4vw,4rem)}
 .portfolio-work #github .section-head {margin-bottom:.75rem}

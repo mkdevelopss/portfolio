@@ -26,7 +26,7 @@ const margins = [
 const clamp = (n: number) => Math.min(1, Math.max(n, 0));
 const ease = (n: number) => n * n * (3 - 2 * n);
 type Point = { x: number; y: number };
-type Mode = "write" | "place";
+type Mode = "write" | "place" | "fit";
 type Rect = Point & { w: number; h: number };
 type Task = {
   element: HTMLElement;
@@ -36,6 +36,8 @@ type Task = {
   from?: Point;
   box?: Rect;
   fixed: boolean;
+  work: boolean;
+  travel: number;
   ink?: ReturnType<typeof prepareText>;
 };
 type Editor = {
@@ -145,6 +147,10 @@ function release(task: Task) {
   task.ink?.finish();
   delete task.element.dataset.staged;
   task.element.style.removeProperty("translate");
+  if (task.mode === "fit") {
+    delete task.element.dataset.fitting;
+    task.element.style.removeProperty("scale");
+  }
 }
 
 export function CursorCrew() {
@@ -191,7 +197,7 @@ export function CursorCrew() {
         y: from.y + p * dy + curve * dx,
       });
     }
-    function park(editor: Editor, i: number, now: number) {
+    function park(editor: Editor, i: number, now: number, nearby = false) {
       const [u, v] = margins[i];
       const to = {
         x:
@@ -202,6 +208,10 @@ export function CursorCrew() {
             : u * innerWidth,
         y: innerHeight * v,
       };
+      if (nearby) {
+        to.x = editor.point.x > innerWidth / 2 ? innerWidth - 20 : 6;
+        to.y = Math.min(innerHeight * 0.8, Math.max(105, editor.point.y + 38));
+      }
       editor.rest = { from: editor.point, to, start: now + 90 + i * 27 };
     }
     function clean(editor: Editor) {
@@ -247,11 +257,10 @@ export function CursorCrew() {
       else delete frame.dataset.size;
     }
     function render(editor: Editor, task: Task, now: number) {
-      const { element: el, mode, duration } = task;
+      const { element: el, mode, duration, travel } = task;
       const age = now - task.start;
       if (age < 0) return;
       const preview = el.matches(".sculpture");
-      const travel = el.closest(".orbit,.site-header") ? 310 : 220;
       const write = mode === "write";
       task.from ??= editor.point;
       task.box ??= measure(task);
@@ -275,6 +284,21 @@ export function CursorCrew() {
           move(editor.caret, tip.x, tip.top + tip.height * 0.1);
           movePointer(editor, { x: tip.x + 4, y: tip.top + tip.height * 0.83 });
           if (el.matches("h1,h2")) outline(editor, box, false);
+        }
+      } else if (mode === "fit") {
+        // Draw a frame, size the real preview from its corner, then hold
+        // the snapped selection for a beat before picking up the next one.
+        const scale = ease(clamp(p / 0.84));
+        const area = { x, y, w: w * scale, h: h * scale };
+        outline(editor, area, true);
+        movePointer(editor, { x: x + area.w, y: y + area.h });
+        if (scale < 0.34) {
+          editor.pointer.dataset.drag = "";
+        } else {
+          delete editor.pointer.dataset.drag;
+          delete el.dataset.staged;
+          if (!el.hasAttribute("data-fitting")) el.dataset.fitting = "";
+          el.style.scale = String(scale);
         }
       } else {
         // The same pointer pulls the opposite handle, then nudges the item
@@ -303,7 +327,9 @@ export function CursorCrew() {
         release(task);
         clean(editor);
         editor.queue.shift();
-        if (!editor.queue.length) park(editor, editors.indexOf(editor), now);
+        if (!editor.queue.length) {
+          park(editor, editors.indexOf(editor), now, mode === "fit");
+        }
       }
     }
     function draw(now: number) {
@@ -341,12 +367,94 @@ export function CursorCrew() {
       )
         return;
       const fixed = !!element.closest(".site-header,.agent-launch");
+      const work = !!element.closest(".portfolio-work");
+      const travel = work
+        ? 320
+        : element.closest(".orbit,.site-header")
+          ? 310
+          : 220;
+      const previous = editor.queue.at(-1);
+      if (work && previous) {
+        start = Math.max(
+          start,
+          previous.start + previous.duration + previous.travel + 45,
+        );
+      }
       delete editor.pointer.dataset.idle;
-      element.dataset.staged = "";
+      element.dataset.staged = mode;
       editor.rest = undefined;
-      editor.queue.push({ element, mode, start, duration, fixed });
+      editor.queue.push({
+        element,
+        mode,
+        start,
+        duration,
+        fixed,
+        work,
+        travel,
+      });
       schedule();
     }
+
+    // One writer and one designer per section. Start close to the work
+    // and observe whole rows so swiping never replays the entrance.
+    function buildWork(target: HTMLElement, now: number) {
+      const writing = target.matches("h2, h3");
+      const { left, top } = target.getBoundingClientRect();
+      const distance = (e: Editor) =>
+        Math.hypot(e.point.x - left, e.point.y - top);
+      const active = editors.find((e) => e.queue[0]?.mode === "fit");
+      const editor = writing
+        ? editors[0]
+        : (active ??
+          editors.reduce((best, candidate) => {
+            if (candidate === editors[0] || candidate.queue.length) return best;
+            return distance(candidate) < distance(best) ? candidate : best;
+          }, editors[4]));
+      if (editor.queue.some((task) => !task.work)) return;
+
+      if (writing) {
+        const duration = Math.min(
+          1050,
+          Math.max(580, (target.textContent?.length ?? 0) * 53),
+        );
+        const delay = target.matches("h3") ? 420 : 0;
+        assign(editor, target, "write", now + delay, duration);
+        return;
+      }
+      if (target.matches(".reel-frame")) {
+        assign(editor, target, "fit", now + 90, 980);
+        return;
+      }
+
+      const row = target.getBoundingClientRect();
+      const covers = target.querySelectorAll<HTMLElement>(
+        ".work-preview,.repo-shot",
+      );
+      for (const cover of covers) {
+        const rect = cover.getBoundingClientRect();
+        if (rect.left < row.left - 1 || rect.right > row.right + 1) continue;
+        assign(editor, cover, "fit", now + 80, innerWidth <= 760 ? 850 : 580);
+      }
+    }
+
+    const workObserver = new IntersectionObserver(
+      (entries) => {
+        if (!enabled) return;
+        for (const entry of entries) {
+          if (!entry.isIntersecting || seen.has(entry.target)) continue;
+          const target = entry.target as HTMLElement;
+          workObserver.unobserve(target);
+          seen.add(target);
+          if (
+            target.getBoundingClientRect().top < 55 ||
+            target.closest("section")?.contains(document.activeElement)
+          )
+            continue;
+          buildWork(target, performance.now());
+        }
+      },
+      { rootMargin: "-65px 0px -100px" },
+    );
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -387,6 +495,7 @@ export function CursorCrew() {
         !motion.matches && study.getAttribute("data-playing") === "true";
       if (!enabled) {
         observer.disconnect();
+        workObserver.disconnect();
         delete layer.dataset.ready;
         settle();
         return;
@@ -435,23 +544,50 @@ export function CursorCrew() {
         if (!el.closest(".portfolio-work") && !seen.has(el))
           observer.observe(el);
       });
+      document
+        .querySelectorAll(
+          ".portfolio-work :is(h2,.reel-frame,.preview-track,.preview-track > li:first-child h3,.experiments article:first-child h3)",
+        )
+        .forEach((el) => {
+          if (!seen.has(el)) workObserver.observe(el);
+        });
       schedule();
     }
-    // Rest the entire crew while visitors browse project previews.
-    const work = document.querySelector(".portfolio-work");
-    let viewingWork = false;
-    const syncQuietZone = () => {
-      layer.toggleAttribute("data-quiet", viewingWork && scrollY > 100);
-    };
-    const quietZone = new IntersectionObserver(
-      ([entry]) => {
-        viewingWork = entry.isIntersecting;
-        syncQuietZone();
-      },
-      { rootMargin: "-100px 0px -140px" },
-    );
-    if (work) quietZone.observe(work);
 
+    // Give control back immediately on a swipe, key press, search, or
+    // anchor jump. Never leave an unfinished selection on a moving row.
+    function finishWork(onlyOffscreen = false) {
+      for (const editor of editors) {
+        const { queue } = editor;
+        if (!queue[0]?.work) continue;
+        const previous = queue[0];
+        while (queue.length) {
+          if (onlyOffscreen) {
+            const rect = queue[0].element.getBoundingClientRect();
+            if (rect.bottom >= 65 && rect.top < innerHeight) break;
+          }
+          release(queue.shift()!);
+        }
+        if (previous === queue[0]) continue;
+        clean(editor);
+        const now = performance.now();
+        if (!queue.length) {
+          park(editor, editors.indexOf(editor), now, true);
+        } else {
+          // A jump can skip Live sites but still land on Selected work.
+          // Start the first visible edit now and preserve the gaps after it.
+          const delta = now - queue[0].start;
+          for (const task of queue) task.start += delta;
+        }
+      }
+    }
+    const scrollRow = (event: Event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.matches(".preview-track")
+      )
+        finishWork();
+    };
     const monitor = new MutationObserver(sync);
     monitor.observe(study, {
       attributes: true,
@@ -466,12 +602,21 @@ export function CursorCrew() {
     const interact = (event: Event) => {
       if (
         event.target instanceof Element &&
+        event.target.closest(
+          ".portfolio-work :is(a,button,input,select,.preview-track,.reel-frame)",
+        )
+      ) {
+        finishWork();
+        return;
+      }
+      if (
+        event.target instanceof Element &&
         event.target.closest("[data-staged],[data-writing]")
       )
         settle();
     };
     const scroll = () => {
-      syncQuietZone();
+      finishWork(true);
       if (
         enabled &&
         scrollY > innerHeight * 0.3 &&
@@ -484,6 +629,7 @@ export function CursorCrew() {
     sync();
     window.addEventListener("resize", resize);
     window.addEventListener("scroll", scroll, { passive: true });
+    document.addEventListener("scroll", scrollRow, true);
     document.addEventListener("focusin", interact);
     document.addEventListener("pointerdown", interact);
     motion.addEventListener("change", sync);
@@ -491,7 +637,8 @@ export function CursorCrew() {
       enabled = false;
       settle();
       monitor.disconnect();
-      quietZone.disconnect();
+      workObserver.disconnect();
+      document.removeEventListener("scroll", scrollRow, true);
       observer.disconnect();
       if (hidden) CSS.highlights.delete("pending-ink");
       window.removeEventListener("resize", resize);
