@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-// Project a rotating torus knot through a pinhole camera. Only animate while visible.
+// Layer two flowing particle fields at different depths. Only animate while visible.
 export function Atmosphere() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -9,11 +9,8 @@ export function Atmosphere() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const points = Array.from({length: 1200}, (_,i) => {
-      const t = (i%200)*Math.PI/100, a = Math.floor(i/200)*Math.PI/3;
-      const r = 1 + .25*Math.cos(3*t) + .04*Math.cos(a);
-      return [r*Math.cos(2*t), r*Math.sin(2*t), .45*Math.sin(3*t)+.04*Math.sin(a)];
-    });
+    const stars = Array.from({length:190},(_,i)=>[Math.sin(i*83)*.5+.5,(i*.618)%1,1+i%3]);
+    const colors=["#8757ff","#b794ff","#8ecaff","#e6ceff"];
     let raf=0, shown=false, x=0,y=0, phase=0, last=0;
     const frame=(time:number)=>{
       if (time-last>32 || !last || media.matches) {
@@ -21,13 +18,27 @@ export function Atmosphere() {
         last=time;
         const {width:w,height:h}=canvas;
         ctx.clearRect(0,0,w,h);
-        const a=phase+x*.3, b=.47+y*.26, ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
-        ctx.fillStyle="#a969f9";
-        for(const [u,v,q] of points){
-          const l=u*ca-q*sa, z=u*sa+q*ca, d=z*cb+v*sb;
-          const size=(1.8+d)*w/850;
-          ctx.globalAlpha=.35+d*.19;
-          ctx.fillRect(w*.68+l*w*.34/(1.35-d*.31),h*.5+(v*cb-z*sb)*h*.48/(1.35-d*.31),size,size);
+        const t=phase*3;
+        for(const [u,v,r] of stars){
+          ctx.fillStyle="#af9dff";
+          ctx.globalAlpha=.46+.28*Math.sin(11*u+t*2);
+          ctx.fillRect(u*w+x*r*8,v*h+y*r*6,r,r);
+        }
+        for(let layer=0;layer<2;layer++){
+          const count=layer?17:36;
+          for(let i=0;i<count;i++){
+            const z=i/count;
+            ctx.fillStyle=colors[i===count-1?3:i%9===0?2:i%3===0?1:0];
+            ctx.globalAlpha=(layer?.48:.88)*(.38+.62*z);
+            const size=1.2+z*1.9;
+            for(let j=0;j<=260;j++){
+              const u=j/260;
+              const wave=Math.sin(8*u+z*2.2+t*.72+x*.5)*.084
+                +Math.sin(13*u-z*2.8-t*.65)*.046;
+              const height=layer?.11+.14*z-.28*u+wave:.96+.15*z-.31*u+wave;
+              ctx.fillRect(w*u,h*(height+y*.06*z),size,size);
+            }
+          }
         }
       }
       if(shown && !media.matches && !document.hidden) raf=requestAnimationFrame(frame);
