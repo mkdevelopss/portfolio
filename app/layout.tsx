@@ -4,6 +4,8 @@ import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./globals.css";
 import "./violet-pro.css";
+import "./project-discovery.css";
+import "./contact-enhancements.css";
 import { profile } from "@/data/profile";
 import { getSiteUrl, isHttpUrl } from "@/lib/utils";
 
@@ -17,6 +19,9 @@ export const metadata: Metadata = {
     template: `%s | ${profile.name}`,
   },
   description,
+  applicationName: "Muzammil Khalid Portfolio",
+  category: "technology",
+  keywords: ["Muzammil Khalid", "AI developer", "Full stack developer", "Machine learning", "Software engineering", "PyTorch", "FastAPI", "Lahore"],
   alternates: siteUrl ? { canonical: siteUrl } : undefined,
   openGraph: {
     type: "website",

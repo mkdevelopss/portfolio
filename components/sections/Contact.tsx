@@ -1,4 +1,5 @@
 import { ContactForm } from "@/components/sections/ContactForm";
+import { env, features } from "@/lib/env";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Code, Download, Mail, Pin, Profile } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
@@ -83,7 +84,21 @@ export function Contact({ resumeHref }: { resumeHref?: string }) {
                 {profile.contact.preferences ? <p className="label">{profile.contact.preferences}</p> : null}
               </div>
 
-              <ContactForm email={email} />
+              {features.email || features.database || env.demoMode ? (
+                <ContactForm email={email} />
+              ) : (
+                <div className="form vp-direct-contact">
+                  <span className="label">THE FASTEST WAY TO REACH ME</span>
+                  <h3>Have an idea? Let&apos;s talk.</h3>
+                  <p>I&apos;d love to hear about an internship, collaboration, or software project. Email me directly and I&apos;ll reply personally.</p>
+                  {email ? (
+                    <a className="btn btn-primary" href={`mailto:${email}?subject=Portfolio%20inquiry`}>
+                      <Mail /> Send me an email
+                    </a>
+                  ) : <p>Contact details are being updated.</p>}
+                  <p className="vp-contact-note">Direct email is available now. The on-site form will appear once secure message delivery is configured.</p>
+                </div>
+              )}
             </div>
           </div>
         </Reveal>

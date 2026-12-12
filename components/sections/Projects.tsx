@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ProjectDialog } from "@/components/projects/ProjectDialog";
 import { ArrowRight, ArrowUpRight } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
@@ -34,8 +35,11 @@ function Links({ project, onOpen, primary }: { project: Project; onOpen: (p: Pro
   return (
     <div className="row-actions">
       <button type="button" className={primary ? "btn btn-primary" : "btn btn-ghost"} onClick={() => onOpen(project)}>
-        Project details<span className="sr-only"> for {project.title}</span> <ArrowRight />
+        Quick view<span className="sr-only"> for {project.title}</span> <ArrowRight />
       </button>
+      <Link className="vp-case-link" href={`/projects/${project.slug}`}>
+        Full case study <ArrowUpRight />
+      </Link>
       {demo ? (
         <a className="text-link" href={demo} target="_blank" rel="noopener noreferrer">
           Live demo <ArrowUpRight />
@@ -54,12 +58,19 @@ function Links({ project, onOpen, primary }: { project: Project; onOpen: (p: Pro
 
 export function Projects({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Project | null>(null);
 
   const categories = (Object.keys(categoryLabels) as ProjectCategory[]).filter((category) =>
     projects.some((project) => project.category === category),
   );
-  const visible = projects.filter((project) => filter === "all" || project.category === filter);
+  const needle = query.trim().toLowerCase();
+  const visible = projects.filter((project) => {
+    if (filter !== "all" && project.category !== filter) return false;
+    if (!needle) return true;
+    return [project.title, project.summary, project.category, ...project.technologies, ...project.features]
+      .join(" ").toLowerCase().includes(needle);
+  });
   const featured = visible.filter((project) => project.featured);
   const supporting = visible.filter((project) => !project.featured);
 
@@ -68,11 +79,10 @@ export function Projects({ projects }: { projects: Project[] }) {
       <div className="container">
         <div className="section-head">
           <div>
-            <p className="eyebrow">Selected work</p>
-            <h2 id="projects-title">Projects</h2>
+            <p className="eyebrow">Selected work · Proof of craft</p>
+            <h2 id="projects-title">Work worth exploring<span className="vp-project-total"> ({projects.length})</span></h2>
             <p>
-              From LLM apps and deep learning experiments to systems code in C. Each one is labelled
-              completed, in progress or planned.
+              Real applications, experiments and systems projects. Open a quick preview or explore the complete technical case study.
             </p>
           </div>
           {categories.length > 1 ? (
@@ -94,6 +104,16 @@ export function Projects({ projects }: { projects: Project[] }) {
             </div>
           ) : null}
         </div>
+        <div className="vp-project-tools">
+          <label className="vp-project-search">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6" /><path d="m16 16 5 5" /></svg>
+            <span className="sr-only">Search projects</span>
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search by project, technology, or keyword…"
+              aria-label="Search projects by title, technology, or keyword" />
+          </label>
+          {query ? <button className="vp-clear-search" type="button" onClick={() => setQuery("")}>Clear search</button> : null}
+        </div>
         <p className="label project-count" role="status" aria-live="polite" aria-atomic="true">
           Showing {visible.length} of {projects.length} {projects.length === 1 ? "project" : "projects"}
         </p>
@@ -111,7 +131,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                       <StatusBadge status={project.status} />
                       <span className="label">{categoryLabels[project.category]}</span>
                     </div>
-                    <h3>{project.title}</h3>
+                    <h3><Link href={`/projects/${project.slug}`}>{project.title}</Link></h3>
                     <p>{project.summary}</p>
                     <Tags project={project} max={6} />
                     <Links project={project} onOpen={setSelected} primary />
@@ -139,7 +159,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                         <StatusBadge status={project.status} />
                         <span className="label">{categoryLabels[project.category]}</span>
                       </div>
-                      <h3>{project.title}</h3>
+                      <h3><Link href={`/projects/${project.slug}`}>{project.title}</Link></h3>
                       <p>{project.summary}</p>
                       <Tags project={project} max={4} />
                       <Links project={project} onOpen={setSelected} />
@@ -151,7 +171,13 @@ export function Projects({ projects }: { projects: Project[] }) {
           </>
         ) : null}
 
-        {visible.length === 0 ? <p className="empty-state">No projects in this category yet.</p> : null}
+        {visible.length === 0 ? (
+          <div className="vp-empty-results" role="status">
+            <strong>No matching projects</strong>
+            <p>Try a different technology, keyword, or category.</p>
+            <button type="button" className="btn btn-secondary" onClick={() => { setFilter("all"); setQuery(""); }}>Show all projects</button>
+          </div>
+        ) : null}
       </div>
 
       <ProjectDialog project={selected} onClose={() => setSelected(null)} />

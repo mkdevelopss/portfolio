@@ -77,5 +77,5 @@ export const profile: Profile = {
     preferences: "",
     formEndpoint: "",
   },
-  siteUrl: "",
+  siteUrl: "https://muzammil-khalid.vercel.app",
 };
