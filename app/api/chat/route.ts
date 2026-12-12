@@ -1,6 +1,8 @@
+import {guide} from "@/lib/guide";
 import { z } from "zod";
 import { profile } from "@/data/profile";
-import { getSiteContent } from "@/lib/content";
+import { getSettings } from "@/lib/store";
+import { applyProjectOverrides, getSiteContent } from "@/lib/content";
 import { env, features } from "@/lib/env";
 import { buildChunks, retrieve, type Chunk } from "@/lib/knowledge";
 import { clientKey, isSameOrigin, readJson } from "@/lib/request";
@@ -31,14 +33,6 @@ function systemPrompt(context: Chunk[]): string {
   ].join("\n");
 }
 
-/** Without a Groq key, answer by quoting the best-matching passages. */
-function offlineAnswer(context: Chunk[]): string {
-  const best = context[0];
-  if (!best) return "I couldn't find that on this site. You can email Muzammil to ask.";
-  const text = best.text.length > 420 ? `${best.text.slice(0, 420).replace(/\s+\S*$/, "")}...` : best.text;
-  return `The AI model isn't connected on this copy of the site, so here is the closest match from the page.\n\n${best.title}: ${text}`;
-}
-
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) {
     return Response.json({ error: "Cross-site requests are not allowed." }, { status: 403 });
@@ -62,12 +56,14 @@ export async function POST(request: Request) {
 
   const messages = parsed.data.messages;
   const question = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
-  const { projects, repos } = await getSiteContent();
+  const { projects, repos } = /github|repositories|repos\b/i.test(question)
+    ? await getSiteContent() : {projects:applyProjectOverrides(await getSettings()),repos:[]};
   const context = retrieve(question, buildChunks(projects, repos), 5);
   const sources = context.map((c) => c.title);
 
+  const local=()=>Response.json(guide(question,projects,context));
   if (!features.ai) {
-    return Response.json({ reply: offlineAnswer(context), sources, mode: "offline" });
+    return local();
   }
 
   try {
@@ -94,6 +90,6 @@ export async function POST(request: Request) {
     return Response.json({ reply, sources, mode: "ai" });
   } catch (error) {
     console.error("Chat failed", error);
-    return Response.json({ reply: offlineAnswer(context), sources, mode: "offline" });
+    return local();
   }
 }

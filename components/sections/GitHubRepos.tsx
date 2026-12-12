@@ -29,7 +29,7 @@ const monthYear = new Intl.DateTimeFormat("en-GB", { month: "short", year: "nume
 
 export function GitHubRepos({ repos, profileUrl, username, source }: GitHubReposProps) {
   if (repos.length === 0) return null;
-  const shown = repos.slice(0, 9);
+  const shown = repos;
 
   return (
     <section id="github" className="section section-alt" aria-labelledby="github-title">

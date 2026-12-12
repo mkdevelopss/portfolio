@@ -1,3 +1,4 @@
+import { Workshop } from "@/components/experience/Workshop";
 import { Footer } from "@/components/layout/Footer";
 import { Header, type NavItem } from "@/components/layout/Header";
 import { About } from "@/components/sections/About";
@@ -32,6 +33,7 @@ export default async function Home() {
   const liveProjects = projects.filter((p) => p.image && isHttpUrl(p.demoUrl));
 
   const items: NavItem[] = [
+    { id: "lab", label: "Demos" },
     { id: "projects", label: "Projects" },
     ...(github && repos.length > 0 ? [{ id: "github", label: "GitHub" }] : []),
     ...(hasJourney ? [{ id: "experience", label: "Experience" }] : []),
@@ -52,10 +54,11 @@ export default async function Home() {
         <Hero resumeHref={resumeHref} projectCount={projects.length} liveProjects={liveProjects} />
         <Stats
           projectCount={projects.length}
-          repoCount={repoSource === "live" ? Math.min(repos.length, 9) : null}
+          repoCount={repoSource === "live" ? repos.length : null}
           completed={completed}
           technologies={technologies.size}
         />
+        <Workshop food={projects.some(p=>p.slug==="fooddora")} market={projects.some(p=>p.slug==="marketbid")} />
         <Projects projects={projects} />
         <QuickLinks />
         {github ? (

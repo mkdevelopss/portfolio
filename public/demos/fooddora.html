@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffbf5;color:#261811;font:16px/1.5 system-ui,sans-serif}body,button,a{font-family:Arial,Helvetica,sans-serif}nav,main,footer{width:min(1180px,90%);margin:auto}nav,footer,.line,.step,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{height:82px}a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none;font-weight:700}.logo{display:flex;align-items:center;gap:8px;color:#ca311b;font-size:25px;letter-spacing:-1.3px}.logo img{width:37px;height:37px;object-fit:contain}.btn,button{font-size:1rem;border:0;text-decoration:none;cursor:pointer;font-weight:bold;border-radius:14px;background:#241a16;color:white;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 19px}.btn.red{background:#cb321d}button:disabled{opacity:.55;cursor:auto}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #196abb;outline-offset:3px}.hero,.pricing{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:5%;padding:4vw 0 6vw}.tag,small{font:700 .8rem/1.5 monospace;letter-spacing:.09em;text-transform:uppercase}.tag{color:#a73222}h1,h2,h3,p{margin:0}h1,h2{font-weight:800;letter-spacing:-.065em;line-height:1.01;text-wrap:balance}h1{font-size:clamp(3.5rem,6.3vw,5.6rem);margin:22px 0}h1 em{display:block;color:#cb321d;font:italic 1.06em/.99 Georgia,serif;letter-spacing:-.06em}p{color:#675850;line-height:1.55}.intro{font-size:1.18rem;max-width:44ch}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:27px 0 15px}.outline{color:#251913;background:transparent;border:1px solid #c4b7a9}.board{background:radial-gradient(#ffbc962e 1px,transparent 1.5px) 0 0/15px 15px,#cb321d;padding:32px clamp(15px,3vw,48px);border-radius:32px;color:white;position:relative}.board .line{margin-bottom:20px}.reset{background:none;min-height:36px;padding:4px;text-decoration:underline;text-underline-offset:4px}.ticket{background:white;color:#281c15;border-radius:18px;padding:clamp(16px,2vw,30px);box-shadow:0 20px 30px #71190840;position:relative;min-height:360px}.ticket:after{content:'';position:absolute;bottom:-5px;left:4%;width:92%;height:11px;background:radial-gradient(circle,#fff 5px,transparent 5.5px) 0 0/16px 11px}.ticket h3{font-size:1.7rem;letter-spacing:-.05em}.ticket .row{padding:13px 0;border-bottom:1px dashed #d6cdc4}.qty{display:flex;align-items:center;gap:10px}.qty button{background:#fff0e7;color:#a52d18;border-radius:50%;font-size:1.22rem;min-height:38px;width:38px;padding:0}.row b{display:block}.row span{color:#675850;font-size:.93rem}.step{font-weight:bold;margin:20px 0 5px}.ticket>button,.ticket>.btn{margin-top:18px;width:100%}.note{font-size:.89rem}.board>.note{text-align:center;color:white;margin-top:20px}.pricing{border-top:1px solid #dfd5ca;padding-top:5vw}h2{font-size:clamp(2.2rem,4vw,3.7rem);margin:14px 0 20px}.box{padding:28px;border-radius:26px;background:#ffeadb}input{display:block;width:100%;margin:20px 0;accent-color:#bc341e}output{font-size:2.4rem;font-weight:bold;letter-spacing:-.05em}details{padding:20px 0;border-top:1px solid #dccfc6}summary{cursor:pointer;font-weight:bold;font-size:1.12rem}details p{margin-top:12px;max-width:75ch}footer{margin-top:45px;border-top:1px solid #dccfc6;padding:27px 0;justify-content:flex-start;flex-wrap:wrap;gap:24px;font-size:.92rem}.stage{font-weight:700;letter-spacing:.02em}.finish{padding:22px 0}.finish strong{display:block;font-size:2.3rem;color:#157054}.ticket p{margin-top:6px}button:hover,.btn:hover{filter:brightness(1.12)}
+@media(max-width:840px){.hero,.pricing{grid-template-columns:1fr;gap:30px;padding:32px 0}.hero h1{font-size:clamp(2.9rem,11vw,4.8rem)}.board{padding-top:16px;padding-bottom:20px}nav{height:65px}.logo{font-size:22px}nav a{font-size:.92rem}.actions{gap:8px}.btn{padding:12px 14px}.intro{font-size:1.05rem}.ticket{min-height:320px}.qty{gap:7px}.box{padding:22px}.ticket .row{gap:5px}.row b{font-size:.96rem}.board .line{margin-bottom:12px}.tag{font-size:.75rem}}
+@media(prefers-reduced-motion:no-preference){.ticket{animation:slip .45s ease-out}@keyframes slip{from{transform:translateY(-12px) rotate(-2deg);opacity:.4}}}
+</style><title>FoodDora | Table ordering demo</title><meta name="robots" content="noindex"></head>
+<body><nav><a class="logo" href="https://fooddora.app/"><img alt="" src="https://fooddora.app/brand/fooddora-mark.webp">FoodDora</a><a href="https://fooddora.app/staff">Staff sign in</a></nav>
+<main><section class="hero"><div><span class="tag">QR ordering for Pakistani restaurants</span>
+<h1>From table seven <em>to the kitchen.</em></h1>
+<p class="intro">Guests scan, pick their dishes and order from their phones. Your team follows the same order from the waiter’s first check to the final bill.</p>
+<div class="actions"><a class="btn red" href="https://fooddora.app/staff?signup=1">Register your restaurant</a><a class="btn outline" href="#demo">Try an order</a></div>
+<p class="note">30 days free after approval. Guests need no app.</p></div>
+<div class="board" id="demo"><div class="line"><small>Practice order · Table 7</small><button class="reset" type="button" id="reset">Reset</button></div>
+<div class="ticket" id="ticket"><h3>Try the menu</h3><p>Enable JavaScript to run the sample order.</p></div>
+<p class="note">Sample menu only. No orders or payments leave this page.</p></div></section>
+<section id="plans" class="pricing"><div><span class="tag">Start with one table</span><h2>Try a shift before you commit.</h2><p>Register your restaurant, add five bestsellers and print your first table QR. Once approved, invite a waiter and a cook to run a practice order together.</p>
+<div class="actions"><a class="btn red" href="https://fooddora.app/staff?signup=1">Start setup</a><a class="btn outline" href="https://fooddora.app/help">Talk to support</a></div></div>
+<div class="box"><small>30-day cost calculator</small><h3 style="margin:10px 0" id="offer" data-fee="2499">Example plan · Rs 2,499</h3>
+<label for="volume">Orders in 30 days <b id="orders">600</b></label><input id="volume" type="range" min="30" max="3000" step="30" value="600">
+<output id="cost" for="volume"></output><p class="note">Subscription cost spread across your orders. This is an estimate, not a per-order charge. Confirm current rates in Billing. Payment provider fees are separate.</p></div></section>
+<details><summary>How does a restaurant start taking orders?</summary><p>Register as the owner, complete your menu and tables, then check approval in the staff console. Print a different QR for each table. Test the menu and confirm staff permissions before opening to guests.</p></details>
+<details><summary>Can I keep taking cash?</summary><p>Yes. Your cashier can record cash. Online payments require a connected provider. Confirm transfers in your own account before closing a bill.</p></details>
+<details><summary>What happens after the trial?</summary><p>Choose an available plan in Billing. Check the invoice and use a payment option shown there. If a transfer needs verification, access updates after confirmation. An expired subscription can pause new orders.</p></details>
+<details><summary>Can I run more than one branch?</summary><p>Check branch access and enabled features with support before setting up another location. You can start with one dining room.</p></details></main>
+<footer><a href="https://fooddora.app/help">Help</a><a href="https://fooddora.app/privacy">Privacy</a><a href="https://fooddora.app/terms">Terms</a><a href="https://fooddora.app/refund-policy">Payments and refunds</a></footer>
+<script>
+const menu=[['Chicken karahi',950],['Garlic naan',90],['Mint lemonade',220]];
+const ticket=document.querySelector('#ticket'),volume=document.querySelector('#volume');
+let qty=[1,2,1], stage=0;
+const fmt=n=>'Rs '+n.toLocaleString('en-PK');
+function render(){
+ const sum=qty.reduce((a,n,i)=>a+n*menu[i][1],0);
+ const labels=['Guest menu','Waiter check','Kitchen ticket','Ready to serve','Cashier','Bill closed'];
+ const actions=['Place sample order','Confirm for kitchen','Mark dishes ready','Serve table 7','Record sample cash'];
+ const hint=['Adjust quantities to begin.','Check the table and items with the guest.','Prepare these dishes for table 7.','The waiter can collect this order.','Example bill before tax and service charges.','Try another order or set up your own menu.'];
+ ticket.innerHTML='<h3 tabindex="-1">'+labels[stage]+'</h3><p class="note">'+hint[stage]+'</p>'+
+ (stage===5?'<div class="finish">Sample cash received<strong>'+fmt(sum)+'</strong>Table 7 is ready for another guest.</div>':
+ menu.map(([name,price],i)=>stage&&!qty[i]?'':'<div class="row"><div><b>'+name+'</b><span>'+fmt(price)+(stage?' × '+qty[i]:' each')+'</span></div>'+
+ (stage?'<b>'+fmt(price*qty[i])+'</b>':'<div class="qty"><button aria-label="Remove '+name+'" data-i="'+i+'" data-d="-1">−</button><b>'+qty[i]+'</b><button aria-label="Add '+name+'" data-i="'+i+'" data-d="1">+</button></div>')+'</div>').join('')+
+ '<div class="step" aria-live="polite">Subtotal <b>'+fmt(sum)+'</b></div>')+
+ (stage===5?'<a class="btn red" href="https://fooddora.app/staff?signup=1">Register your restaurant</a>':'<button id="advance" '+(sum?'':'disabled')+'>'+actions[stage]+'</button>');
+}
+ticket.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='advance'){stage++;render();ticket.querySelector('h3').focus({preventScroll:true});return}
+ const {i,d}=b.dataset;qty[i]=Math.max(0,Math.min(20,qty[i]+Number(d)));render();
+ ticket.querySelector('[aria-label="'+b.getAttribute('aria-label')+'"]').focus({preventScroll:true})
+};
+document.querySelector('#reset').onclick=()=>{stage=0;qty=[1,2,1];render()};
+volume.oninput=()=>{document.querySelector('#orders').textContent=volume.value;document.querySelector('#cost').textContent='Rs '+(Number(document.querySelector('#offer').dataset.fee)/Number(volume.value)).toFixed(2)+' / order'};
+volume.oninput();render()
+</script></body></html>

@@ -14,6 +14,13 @@ export function Showcase({ projects }: { projects: Project[] }) {
   return (
     <section className="studio rise" aria-label="Live projects" aria-roledescription="carousel">
       <div className="studio-frame"
+        onPointerMove={e=>{
+          if(e.pointerType!=="mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const el=e.currentTarget, bounds=el.getBoundingClientRect();
+          el.style.setProperty("--rx", (7*(.5-(e.clientY-bounds.top)/bounds.height))+"deg");
+          el.style.setProperty("--ry", (10*((e.clientX-bounds.left)/bounds.width-.5))+"deg");
+        }}
+        onPointerLeave={e=>{e.currentTarget.style.removeProperty("--rx");e.currentTarget.style.removeProperty("--ry")}}
         onTouchStart={({ touches }) => { touch.current = [touches[0].clientX, touches[0].clientY]; }}
         onTouchEnd={({ changedTouches }) => {
           if (!touch.current) return;

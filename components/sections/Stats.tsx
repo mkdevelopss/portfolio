@@ -16,7 +16,7 @@ export function Stats({ repoCount, projectCount, completed, technologies }: Stat
     { value: String(skills), label: "Documented skills", icon: "◈" },
     { value: String(completed), label: "Completed projects", icon: "✓" },
     ...(repoCount !== null
-      ? [{ value: String(repoCount), label: "Featured repositories", icon: "⌁" }]
+      ? [{ value: String(repoCount), label: "Public repositories", icon: "⌁" }]
       : [{ value: String(technologies), label: "Technologies in projects", icon: "✳" }]),
   ];
   return (

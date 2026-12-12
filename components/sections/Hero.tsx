@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Atmosphere } from "@/components/experience/Atmosphere";
 import type { CSSProperties } from "react";
 import { ArrowRight, Code, Download, Mail, Pin, Profile } from "@/components/ui/Icons";
 import { Showcase } from "./Showcase";
@@ -19,7 +21,7 @@ export function Hero({
   const { email, github, linkedin } = profile.links;
   return (
     <section id="top" className="hero vp-hero" aria-label="Introduction">
-      <div className="vp-orb vp-orb-one" aria-hidden="true" />
+      <Atmosphere />
       <div className="vp-orb vp-orb-two" aria-hidden="true" />
       <div className="container">
         <div className="hero-grid vp-hero-grid">
@@ -35,14 +37,15 @@ export function Hero({
               {profile.name.split(" ")[0]}<br/>
               <span className="accent">{profile.name.split(" ").slice(1).join(" ")}.</span>
             </h1>
-            <p className="hero-intro rise" style={stagger(3)}>I build web apps and AI tools in Lahore. My work ranges from comparing phone repairs across the city to finding answers in company documents.</p>
+            <p className="hero-intro rise" style={stagger(3)}>I build software for everyday decisions, from finding a repair shop in Lahore to getting a dinner order to the right table.</p>
             <p className="hero-title rise" style={stagger(3)}>BS Software Engineering at UMT · AI/ML experience at Devsinc</p>
             <div className="hero-ctas rise" style={stagger(4)}>
               <a className="btn btn-primary" href="#projects">
                 View {projectCount} projects <ArrowRight />
               </a>
+              <Link className="btn btn-secondary" href="/recruiter">Recruiter view</Link>
               {resumeHref ? (
-                <a className="btn btn-secondary" href={resumeHref} target="_blank" rel="noopener noreferrer">
+                <a className="btn cv-action" href={resumeHref} target="_blank" rel="noopener noreferrer">
                   <Download /> Download CV<span className="sr-only"> (PDF, opens in a new tab)</span>
                 </a>
               ) : (

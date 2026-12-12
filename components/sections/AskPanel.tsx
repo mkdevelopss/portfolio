@@ -6,11 +6,12 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   sources?: string[];
-  offline?: boolean;
+  links?: {label:string;href:string}[];
 }
 
 const suggestions = [
-  "What is he working on right now?",
+  "Which websites are live?",
+  "What did he do at Devsinc?",
   "Which projects use LLMs?",
   "What is SpanScaleNet?",
   "How can I contact him?",
@@ -42,6 +43,7 @@ export function AskPanel({ name }: { name: string }) {
     setInput("");
     setPending(true);
     try {
+      if(navigator.doNotTrack!=="1" && !("globalPrivacyControl" in navigator && navigator.globalPrivacyControl))navigator.sendBeacon?.("/api/pulse?event=assistant");
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -52,13 +54,13 @@ export function AskPanel({ name }: { name: string }) {
       const data = (await response.json()) as {
         reply?: string;
         sources?: string[];
-        mode?: string;
+        links?: Message["links"];
         error?: string;
       };
       if (!response.ok || !data.reply) throw new Error(data.error || "No reply");
       setMessages([
         ...next,
-        { role: "assistant", content: data.reply, sources: data.sources, offline: data.mode === "offline" },
+        { role: "assistant", content: data.reply, sources: data.sources, links:data.links },
       ]);
     } catch (e) {
       setError(e instanceof Error && e.message !== "No reply" ? e.message : "The assistant didn't answer. Please try again.");
@@ -117,7 +119,7 @@ export function AskPanel({ name }: { name: string }) {
             <div className="ask-bubble">
               <span className="sr-only">{m.role === "user" ? "You said:" : "Assistant said:"}</span>
               <p>{m.content}</p>
-              {m.sources && m.sources.length > 0 ? (
+              {m.links?.length ? <div className="guide-links">{m.links.map(l=><a key={l.href} href={l.href}>{l.label}</a>)}</div> : m.sources && m.sources.length > 0 ? (
                 <span className="ask-sources">Based on: {m.sources.slice(0, 3).join(" · ")}</span>
               ) : null}
             </div>
@@ -159,7 +161,7 @@ export function AskPanel({ name }: { name: string }) {
           Ask
         </button>
       </form>
-      <p className="ask-note">Answers are generated from this page and can be imperfect.</p>
+      <p className="ask-note">Answers use this portfolio’s public content. Open a source to see the details.</p>
     </section>
   );
 }

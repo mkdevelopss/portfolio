@@ -1,3 +1,4 @@
+import { TrafficReport } from "@/components/admin/TrafficReport";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SaveForm } from "@/components/admin/SaveForm";
@@ -26,8 +27,8 @@ export default async function AdminPage() {
 
   const checks = [
     { label: "Database", on: features.database, off: "Not connected. Data is kept in memory and resets." },
-    { label: "Email to Gmail", on: features.email, off: "Not set up. Messages are saved but not emailed." },
-    { label: "AI assistant", on: features.ai, off: "No Groq key. The assistant quotes the page instead." },
+    { label: "Email to Gmail", on: features.email, off: "Not set up. Uses direct email links." },
+    { label: "AI assistant", on: features.ai, off: "Local project search and intent model active. Groq is optional." },
     { label: "GitHub", on: repoResult.source === "live", off: "Could not reach GitHub. Showing the fallback list." },
   ];
 
@@ -50,10 +51,10 @@ export default async function AdminPage() {
         </div>
       </header>
 
+      <TrafficReport />
       {memory ? (
         <p className="admin-banner">
-          Demo storage: there is no database connected, so changes here last only until the server
-          restarts. Add MONGODB_URI to keep them.
+          Visitors can email you directly. Inbox and editing tools need persistent storage.
         </p>
       ) : null}
 
@@ -69,6 +70,7 @@ export default async function AdminPage() {
         </ul>
       </section>
 
+      {!memory && <>
       <section className="admin-card" aria-labelledby="messages-title">
         <div className="admin-card-head">
           <h2 id="messages-title">Messages</h2>
@@ -165,6 +167,7 @@ export default async function AdminPage() {
         </SaveForm>
       </section>
 
+      </>}
       <section className="admin-card" aria-labelledby="repos-admin-title">
         <div className="admin-card-head">
           <h2 id="repos-admin-title">GitHub repositories</h2>
@@ -174,6 +177,7 @@ export default async function AdminPage() {
             </button>
           </form>
         </div>
+        {!memory && <>
         <p className="admin-help">
           Pinned repos show first on the site. Hidden repos are left out. The list refreshes from
           GitHub every hour.
@@ -220,6 +224,7 @@ export default async function AdminPage() {
             </table>
           </div>
         </SaveForm>
+        </>}
       </section>
     </main>
   );

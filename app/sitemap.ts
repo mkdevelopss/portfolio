@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projects = applyProjectOverrides(await getSettings());
   return [
     { url: siteUrl, changeFrequency: "monthly", priority: 1 },
+    { url: siteUrl + "/recruiter", changeFrequency: "monthly", priority: .85 },
     ...projects.map((project) => ({
       url: siteUrl + "/projects/" + project.slug,
       changeFrequency: "monthly" as const,

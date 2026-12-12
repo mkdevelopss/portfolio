@@ -1,3 +1,4 @@
+import { Traffic } from "@/components/experience/Traffic";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/bricolage-grotesque/wght.css";
 import "@fontsource-variable/ibm-plex-sans/wght.css";
@@ -6,6 +7,7 @@ import "./globals.css";
 import "./violet-pro.css";
 import "./project-discovery.css";
 import "./contact-enhancements.css";
+import "./experience.css";
 import { profile } from "@/data/profile";
 import { getSiteUrl, isHttpUrl } from "@/lib/utils";
 
@@ -67,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: personJsonLd() }}
         />
       </head>
-      <body>{children}</body>
+      <body><Traffic />{children}</body>
     </html>
   );
 }

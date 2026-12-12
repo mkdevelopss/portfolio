@@ -21,6 +21,7 @@ export function Footer({ name, descriptor, items, email, github, linkedin }: Foo
           </div>
           <nav aria-label="Footer">
             <ul className="footer-nav">
+              <li><a href="/recruiter">Recruiter view</a></li>
               {items.map((item) => (
                 <li key={item.id}>
                   <a href={`#${item.id}`}>{item.label}</a>
@@ -55,6 +56,7 @@ export function Footer({ name, descriptor, items, email, github, linkedin }: Foo
           <a href="#top">Back to top &uarr;</a>
         </div>
       </div>
+    <p className="container" style={{fontSize:".82rem",paddingBottom:"1rem"}}>Anonymous page and action totals help me improve this site. These counters use no tracking cookies.</p>
     </footer>
   );
 }

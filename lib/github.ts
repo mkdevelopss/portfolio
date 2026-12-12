@@ -27,6 +27,7 @@ interface GitHubRepo {
   homepage: string | null;
   pushed_at: string | null;
   topics?: string[];
+  private: boolean;
   fork: boolean;
   archived: boolean;
 }
@@ -91,7 +92,7 @@ export async function getRepos(): Promise<RepoResult> {
     if (!response.ok) throw new Error(`GitHub responded ${response.status}`);
     const data = (await response.json()) as GitHubRepo[];
     const repos = data
-      .filter((repo) => !repo.fork && !repo.archived && repo.name !== env.githubUser)
+      .filter((repo) => repo.private === false && !repo.fork && !repo.archived && repo.name !== env.githubUser)
       .map((repo) => ({
         name: repo.name,
         description: repo.description ?? "",

@@ -140,6 +140,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <h1>{project.title}</h1>
               <p className="cs-lede">{project.summary}</p>
               <div className="cs-actions">
+                {slug==="fooddora" && <a className="cs-action cs-action-primary" href="/demos/fooddora.html#demo">Try a practice order</a>}
+                {slug==="marketbid" && <Link className="cs-action cs-action-primary" href="/#lab">Compare sample quotes</Link>}
                 <ExternalAction href={project.demoUrl} primary>Explore live demo</ExternalAction>
                 <ExternalAction href={project.repoUrl}>View source code</ExternalAction>
                 <Link className="cs-action cs-action-outline" href="/#projects">All projects <ArrowRight /></Link>
