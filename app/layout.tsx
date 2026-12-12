@@ -1,3 +1,4 @@
+import { Assistant } from "@/components/sections/Assistant";
 import { Traffic } from "@/components/experience/Traffic";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/bricolage-grotesque/wght.css";
@@ -69,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: personJsonLd() }}
         />
       </head>
-      <body><Traffic />{children}</body>
+      <body><Traffic />{children}<Assistant name={profile.name}/></body>
     </html>
   );
 }

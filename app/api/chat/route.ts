@@ -9,6 +9,7 @@ import { clientKey, isSameOrigin, readJson } from "@/lib/request";
 import { hitRateLimit } from "@/lib/store";
 
 const schema = z.object({
+  project: z.string().max(100).optional(),
   messages: z
     .array(
       z.object({
@@ -61,8 +62,10 @@ export async function POST(request: Request) {
   const context = retrieve(question, buildChunks(projects, repos), 5);
   const sources = context.map((c) => c.title);
 
-  const local=()=>Response.json(guide(question,projects,context));
-  if (!features.ai) {
+  const history = messages.filter(m=>m.role === "user").map(m=>m.content).slice(0,-1);
+  const answer = guide(question,projects,context,history,parsed.data.project);
+  const local = () => Response.json(answer);
+  if (!features.ai || answer.links.some(link => link.href !== "/#projects")) {
     return local();
   }
 
@@ -87,7 +90,7 @@ export async function POST(request: Request) {
     const data = (await response.json()) as { choices?: { message?: { content?: string } }[] };
     const reply = data.choices?.[0]?.message?.content?.trim();
     if (!reply) throw new Error("Empty reply");
-    return Response.json({ reply, sources, mode: "ai" });
+    return Response.json({ reply, sources, links:answer.links, mode: "ai" });
   } catch (error) {
     console.error("Chat failed", error);
     return local();

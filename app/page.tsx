@@ -2,7 +2,6 @@ import { Workshop } from "@/components/experience/Workshop";
 import { Footer } from "@/components/layout/Footer";
 import { Header, type NavItem } from "@/components/layout/Header";
 import { About } from "@/components/sections/About";
-import { Assistant } from "@/components/sections/Assistant";
 import { Contact } from "@/components/sections/Contact";
 import { GitHubRepos } from "@/components/sections/GitHubRepos";
 import { Hero } from "@/components/sections/Hero";
@@ -67,7 +66,6 @@ export default async function Home() {
         {hasJourney ? <Journey experience={experience} education={profile.education} /> : null}
         <About />
         <Skills />
-        <Assistant name={profile.name} />
         <Contact resumeHref={resumeHref} />
       </main>
       <Footer

@@ -1,19 +1,47 @@
-import { AskPanel } from "@/components/sections/AskPanel";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { AskPanel } from "./AskPanel";
 
 export function Assistant({ name }: { name: string }) {
-  return (
-    <section id="assistant" className="section section-alt" aria-labelledby="assistant-title">
-      <div className="container assistant-layout">
-        <div className="assistant-copy">
-          <p className="eyebrow">A portfolio you can talk to</p>
-          <h2 id="assistant-title">Ask about my work.</h2>
-          <p>
-            Explore my projects, experience and the tools I use. My assistant answers from the
-            information on this site and shows its sources.
-          </p>
-        </div>
-        <AskPanel name={name} />
-      </div>
-    </section>
-  );
+  const path = usePathname();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const [session, setSession] = useState(0);
+
+  function open() {
+    const panel = dialog.current;
+    if (!panel || panel.open) return;
+    panel.showModal();
+    panel.querySelector("input")?.focus({ preventScroll: true });
+  }
+
+  useEffect(() => {
+    const check = () => {
+      if (location.hash !== "#assistant") return;
+      history.replaceState(history.state, "", location.pathname + location.search);
+      open();
+    };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, [path]);
+
+  if (path.startsWith("/admin")) return null;
+  return <>
+    <button ref={launcher} className="agent-launch" aria-label="Ask about Muzammil" title="Ask about Muzammil"
+      type="button" aria-haspopup="dialog" aria-controls="mk-agent" onClick={open}>
+      <span className="agent-face" aria-hidden="true"><i/><i/></span>
+    </button>
+    <dialog ref={dialog} id="mk-agent" aria-labelledby="ask-title"
+      onClose={() => launcher.current?.focus({preventScroll:true})}
+      onClick={e => {
+        if (e.target === e.currentTarget || (e.target as Element).closest("a")) dialog.current?.close();
+      }}>
+      <AskPanel key={session} name={name} project={path.startsWith("/projects/") ? path.split("/")[2] : undefined}
+        reset={() => { setSession(s => s + 1); requestAnimationFrame(() => dialog.current?.querySelector("input")?.focus()); }}
+        close={() => dialog.current?.close()} />
+    </dialog>
+  </>;
 }

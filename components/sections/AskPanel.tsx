@@ -13,7 +13,8 @@ const suggestions = [
   "Which websites are live?",
   "What did he do at Devsinc?",
   "Which projects use LLMs?",
-  "What is SpanScaleNet?",
+  "Show me his CV",
+  "How much for a website?",
   "How can I contact him?",
 ];
 
@@ -21,7 +22,7 @@ const suggestions = [
  * Hero signature feature: visitors ask about Muzammil and get answers built
  * only from this site's content (retrieval first, then the Groq model).
  */
-export function AskPanel({ name }: { name: string }) {
+export function AskPanel({ name, close, reset, project }: { name: string; close: () => void; reset: () => void; project?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -48,6 +49,7 @@ export function AskPanel({ name }: { name: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          project,
           messages: next.slice(-8).map(({ role, content }) => ({ role, content: content.slice(0, 1000) })),
         }),
       });
@@ -77,13 +79,10 @@ export function AskPanel({ name }: { name: string }) {
   return (
     <section className="ask" aria-labelledby="ask-title">
       <div className="ask-head">
-        <div className="ask-dots" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-        <h2 id="ask-title">Ask about {first}</h2>
-        <span className="ask-badge">AI</span>
+        <span className="agent-face" aria-hidden="true"><i/><i/></span>
+        <h2 id="ask-title">Ask {first}’s assistant</h2>
+        <button type="button" disabled={pending} onClick={reset}>New chat</button>
+        <button type="button" aria-label="Close assistant" onClick={close}>×</button>
       </div>
 
       <div ref={logRef} className="ask-log" aria-live="polite" aria-busy={pending}>
@@ -93,13 +92,12 @@ export function AskPanel({ name }: { name: string }) {
               AI
             </span>
             <p>
-              Hi! I answer questions about {first}&rsquo;s projects, skills and experience, using only
-              what&rsquo;s on this site.
+              Hi! I can show you {first}’s work, explain his role on a project or help you get a website quote.
             </p>
           </div>
           {messages.length === 0 ? (
             <ul className="ask-suggestions" aria-label="Suggested questions">
-              {suggestions.map((s) => (
+              {(project ? ["Explain this project", ...suggestions] : suggestions).map((s) => (
                 <li key={s}>
                   <button type="button" className="chip" onClick={() => void ask(s)}>
                     {s}
@@ -154,14 +152,14 @@ export function AskPanel({ name }: { name: string }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           maxLength={500}
-          placeholder="Ask about projects, skills, experience..."
+          placeholder="Ask a question…"
           autoComplete="off"
         />
         <button type="submit" className="btn btn-primary" disabled={pending || !input.trim()}>
           Ask
         </button>
       </form>
-      <p className="ask-note">Answers use this portfolio’s public content. Open a source to see the details.</p>
+      <p className="ask-note">I use public portfolio information. Check the linked sources for details.</p>
     </section>
   );
 }

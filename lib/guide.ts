@@ -25,23 +25,82 @@ function predict(question:string){
  return training.map(({name,tokens})=>({name,score:q.reduce((n,w)=>n+Math.log((1+tokens.filter(x=>w===x).length)/(tokens.length+vocab.size)),0)})).sort((a,b)=>b.score-a.score)[0].name;
 }
 
-export function guide(q:string,projects:Project[],context:Chunk[]){
+const aliases: Record<string, string[]> = {
+  "jazan-contractor":["jazan","construction site","construction website"],
+  "fooddora":["food dora","foodora"], "marketbid":["market bid"],
+  "support-rag-chatbot":["inkwell","rag bot"], "distributionos":["distribution os"],
+  "brief-to-tickets":["brief to jira"], "spanscalenet":["span scale net"],
+  "groq-chatbot":["groq chatbot"], "gan-vs-dcgan":["dcgan"]
+};
+function match(text:string,projects:Project[]) {
+  const clean = (s:string) => " "+s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";
+  return projects.filter(p=>[p.title,p.slug,...(aliases[p.slug]??[])].some(term=>clean(text).includes(clean(term))));
+}
+export function guide(q:string,projects:Project[],context:Chunk[],history:string[]=[],page?:string){
  const question=q.toLowerCase();
  const intent=predict(question);
- const named=projects.filter(p=>[p.title,p.slug.replaceAll("-"," "),p.title.split(" · ")[0]].some(s=>question.includes(s.toLowerCase())));
+ const named=match(q,projects);
  const ranked=context.map(c=>projects.find(p=>c.id==="project-"+p.slug)).filter((p):p is Project=>!!p);
  const result=(reply:string,links:{label:string;href:string}[])=>({reply,links,sources:links.map(l=>l.label),mode:"local"});
  const link=(p:Project)=>({label:p.title,href:"/projects/"+p.slug});
  const live=projects.filter(p=>p.demoUrl);
- if(named.length){
-  const selected=named.slice(0,2);
-  return result(selected.map(p=>p.summary+" Stack: "+p.technologies.slice(0,4).join(", ")+".").join("\n\n"),selected.flatMap(p=>[link(p),...(p.demoUrl?[{label:"Visit "+p.title,href:p.demoUrl}]:[])]));
+ const actions = (p:Project) => [
+   link(p),
+   ...(p.demoUrl ? [{label:"Visit "+p.title,href:p.demoUrl}] : []),
+   ...(p.repoUrl ? [{label:"Source code",href:p.repoUrl}] : []),
+   ...(p.slug === "fooddora" ? [{label:"Try a practice order",href:"https://fooddora.app/for-restaurants#demo"}] : []),
+ ];
+ const contact = [{label:"Email Muzammil",href:"mailto:"+profile.links.email},{label:"Contact details",href:"/#contact"}];
+ if (/\b(cv|resume|résumé|recruiter)\b/.test(question)) {
+   return result("Here’s Muzammil’s CV and a short overview of his experience, education and projects.",
+    [{label:"Open CV",href:profile.links.resume!},{label:"Recruiter view",href:"/recruiter"}]);
+ }
+ if (/\b(quote|pricing|cost|fees?|rate|charges?|budget|how much|build me|need a website|website for|contractor website)\b/.test(question) && !/repair quote|compare quotes/.test(question) && !named.length) {
+   return result("For a contractor website, the estimate starts at Rs 19,500 for one page or Rs 29,500 for three pages. You can choose a package and prepare a brief. For other work, send Muzammil your goal and timeline.",
+   [{label:"Estimate a website",href:"https://mk-contractor-websites.hhdcga.workers.dev/"},...contact]);
+ }
+ if (/\bprivate|password|secret|cnic|salary|cgpa|gpa|phone number|date of birth|how old|home address/.test(question)) {
+   return result("I can only share published portfolio details. You can reach Muzammil directly by email.",contact);
+ }
+ if (/\b(contact|reach him|email|hire|available|freelance|availability|hiring)\b/.test(question) && !named.length) {
+   return result("Muzammil is open to internships, remote roles and freelance projects. Share the role or project, timeline and budget at "+profile.links.email+".",contact);
+ }
+ if (/\b(github|repositories|repos)\b/.test(question) && !named.length && !/\bit(s)?\b/.test(question)) {
+   return result("Explore Muzammil’s public repositories on GitHub or open a project case study to see the design decisions.",[{label:"GitHub",href:profile.links.github!},{label:"Case studies",href:"/#projects"}]);
+ }
+ if (/\b(he|muzammil|you)\b/.test(question) && /who (is|are)|introduce|tell me about (him|yourself|muzammil)$/.test(question) && !named.length) {
+   return result("Muzammil Khalid is a software engineering student at UMT in Lahore. He interned in AI/ML at Devsinc and builds full-stack products and machine learning models.",[{label:"About",href:"/#about"},{label:"Recruiter view",href:"/recruiter"}]);
+ }
+ const followUp = /\b(it|its|this|that|those|them|more|stack|technologies|built with|features|demo|show me|challenges|link|source|how does)\b/.test(question);
+ const previous = history.slice().reverse().map(q=>match(q,projects)).find(items=>items.length);
+ const current = projects.find(p=>p.slug===page);
+ const selected = named.length ? named : followUp && !/\b(all|sites|websites|projects|education|devsinc|other)\b/.test(question) ? previous ?? (current ? [current] : []) : [];
+ if (selected.length) {
+   const picks = selected.slice(0,2);
+   const reply = picks.map(p=>{
+     if (/stack|technolog|language|built with|framework/.test(question)) return p.title+" uses "+p.technologies.join(", ")+".";
+     if (/challenge|problem|solution|how|more|role|contribut|feature|explain/.test(question)) {
+       return [p.title+" — "+(p.problem || p.summary),p.solution,p.contribution,p.features.slice(0,3).join(" · ")].filter(Boolean).join("\n");
+     }
+     if (/live|demo|visit|open|link|try it/.test(question)) return p.demoUrl ? "Open "+p.title+" below." : "The portfolio lists a case study for "+p.title+" without a public demo.";
+     return p.title+" — "+p.summary+" Built with "+p.technologies.slice(0,4).join(", ")+".";
+   }).join("\n\n");
+   return result(reply,picks.flatMap(actions));
+ }
+ const technologies = [...new Set(projects.flatMap(p=>p.technologies))].filter(t=>t.length>=3 && question.includes(t.toLowerCase()));
+ if (technologies.length && /projects|examples|show|use|built|work/.test(question)) {
+   const matches = projects.filter(p=>p.status!=="planned" && technologies.every(t=>p.technologies.includes(t)));
+   if(matches.length) return result(matches.slice(0,3).map(p=>p.title+" — "+p.summary).join("\n\n"),matches.slice(0,3).map(link));
+ }
+ if (/\b(ai|ml|machine learning|deep learning)\b/.test(question) && !/experience|intern|devsinc/.test(question)) {
+   const matches = projects.filter(p=>p.category==="ai" && p.status!=="planned").slice(0,3);
+   if(matches.length) return result(matches.map(p=>p.title+" — "+p.summary).join("\n\n"),matches.map(link));
  }
  if(intent==="contact")return result(profile.availability.text+". Email "+profile.name+" at "+profile.links.email+".",[{label:"Contact details",href:"/#contact"},{label:"Recruiter view",href:"/recruiter"}]);
  if(intent==="experience"||/devsinc/.test(question))return result(experience.map(e=>e.role+" at "+e.organization+" ("+e.dates+"). "+e.responsibilities?.join(" ")).join("\n"),[{label:"Experience",href:"/#experience"}]);
  if(intent==="education")return result(profile.education.map(e=>e.degree+" "+e.field+" at "+e.institution+". "+e.dates+". Coursework includes "+e.coursework.slice(0,4).join(", ")+".").join("\n"),[{label:"Education",href:"/recruiter"}]);
  if(intent==="demo" && live.length)return result("You can visit "+live.map(p=>p.title).join(", ")+". Try a restaurant order or compare repair quotes in the interactive demos.",[{label:"Try the demos",href:"/#lab"},...live.map(p=>({label:p.title,href:p.demoUrl!}))]);
- if(intent==="skills")return result(profile.intro,[{label:"Skills",href:"/#skills"},{label:"Selected work",href:"/#projects"}]);
+ if(intent==="skills")return result("His AI work uses Python, PyTorch, TensorFlow and FastAPI. For web projects he uses React, Next.js, TypeScript and PostgreSQL.",[{label:"Skills",href:"/#skills"},{label:"Selected work",href:"/#projects"}]);
  if(intent==="about"&&!/projects|llm|python|built|model/.test(question))return result(profile.name+" is based in "+profile.location+". "+profile.headline+" "+profile.now.map(n=>n.label+" "+n.value).join(". ")+".",[{label:"About",href:"/#about"}]);
  const picks=/\bllms?\b|language model/.test(question)?projects.filter(p=>["groq-chatbot","support-rag-chatbot","brief-to-tickets"].includes(p.slug)):ranked.slice(0,2);
  if(picks.length)return result(picks.map(p=>p.title+" — "+p.summary).join("\n\n"),picks.map(link));
