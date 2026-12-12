@@ -3,13 +3,10 @@
 A full-stack portfolio built with Next.js 16 (React 19, TypeScript), MongoDB and the Groq API,
 deployed free on Vercel.
 
-The Violet Creative design uses a light lavender canvas, purple typography, a decorative MK
-profile card and a plum contact section. A saved dark theme is also available. Portfolio content,
-project case studies, the assistant and contact integrations are kept in the existing Next.js app.
-
-Projects lead the page immediately after the introduction and short stats. The main button and
-category filters show exact project counts; **Project details** opens each complete case study.
-Experience, education, About and Skills follow, and the assistant has its own **Ask AI** section.
+The homepage pairs an animated canvas with a short introduction, CV and recruiter view.
+The animation pauses off screen and respects reduced motion. Use the arrows to switch among three designs.
+The live carousel comes first, followed by the project archive, stats, demos and background.
+Ask AI has project, hiring and freelance modes. The contact form uses the existing integrations.
 
 **What it does**
 

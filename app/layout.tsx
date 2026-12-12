@@ -9,6 +9,7 @@ import "./violet-pro.css";
 import "./project-discovery.css";
 import "./contact-enhancements.css";
 import "./experience.css";
+import "./orbit.css";
 import { profile } from "@/data/profile";
 import { getSiteUrl, isHttpUrl } from "@/lib/utils";
 
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7040b7",
+  themeColor: "#07080e",
 };
 
 /** Sets a saved theme before first paint so there is no flash of the wrong one. */

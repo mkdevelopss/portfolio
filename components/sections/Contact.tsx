@@ -1,107 +1,105 @@
 import { ContactForm } from "@/components/sections/ContactForm";
 import { env, features } from "@/lib/env";
 import { CopyButton } from "@/components/ui/CopyButton";
-import { Code, Download, Mail, Pin, Profile } from "@/components/ui/Icons";
-import { Reveal } from "@/components/ui/Reveal";
+import { ArrowUpRight, Download, Mail } from "@/components/ui/Icons";
 import { profile } from "@/data/profile";
 import { isEmail, isHttpUrl } from "@/lib/utils";
 
-export function Contact({ resumeHref }: { resumeHref?: string }) {
-  const email = isEmail(profile.links.email ?? "") ? profile.links.email : undefined;
-  const github = isHttpUrl(profile.links.github) ? profile.links.github : undefined;
-  const linkedin = isHttpUrl(profile.links.linkedin) ? profile.links.linkedin : undefined;
-
+function Waves() {
   return (
-    <section id="contact" className="section" aria-labelledby="contact-title">
-      <div className="container">
-        <Reveal>
-          <div className="contact-wrap">
-            <div className="contact-grid">
-              <div className="contact-copy">
-                <p className="eyebrow">Contact</p>
-                <h2 id="contact-title">Let&rsquo;s build something.</h2>
-                <p>{profile.contact.invitation}</p>
+    <svg
+      aria-hidden="true"
+      className="contact-waves"
+      viewBox="0 0 1440 640"
+      preserveAspectRatio="none"
+    >
+      <defs>
+        <linearGradient id="contact-ink">
+          <stop stopColor="#4ebfff" />
+          <stop offset=".18" stopColor="#9261ff" />
+          <stop offset=".38" stopColor="#ba75ff" stopOpacity="0" />
+          <stop offset=".62" stopColor="#55aeff" stopOpacity="0" />
+          <stop offset=".82" stopColor="#627fff" />
+          <stop offset="1" stopColor="#ed84ff" />
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#contact-ink)" strokeWidth="1">
+        {Array.from({ length: 42 }, (_, i) => (
+          <path
+            key={i}
+            opacity={0.68 - i * 0.012}
+            d={`M-40 ${126 + i * 9} C180 ${50 + i * 14} 190 ${540 - i * 9} 475 ${490 + i * 2} S1050 ${50 + i * 14} 1190 ${265 + i * 6} S1380 ${505 - i * 11} 1500 ${195 + i * 8}`}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
 
-                <ul className="contact-list">
-                  {email ? (
-                    <li className="contact-item">
-                      <Mail />
-                      <span className="contact-item-text">
-                        <span className="label">Email</span>
-                        <a id="contact-email-text" href={`mailto:${email}`}>
-                          {email}
-                        </a>
-                      </span>
-                      <CopyButton text={email} targetId="contact-email-text" label="Copy email address" />
-                    </li>
-                  ) : null}
-                  {github ? (
-                    <li className="contact-item">
-                      <Code />
-                      <span className="contact-item-text">
-                        <span className="label">GitHub</span>
-                        <a href={github} target="_blank" rel="noopener noreferrer">
-                          {github.replace(/^https?:\/\/(www\.)?/, "")}
-                          <span className="sr-only"> (opens in a new tab)</span>
-                        </a>
-                      </span>
-                    </li>
-                  ) : null}
-                  {linkedin ? (
-                    <li className="contact-item">
-                      <Profile />
-                      <span className="contact-item-text">
-                        <span className="label">LinkedIn</span>
-                        <a href={linkedin} target="_blank" rel="noopener noreferrer">
-                          in/muzammil-khalid
-                          <span className="sr-only"> (opens in a new tab)</span>
-                        </a>
-                      </span>
-                    </li>
-                  ) : null}
-                  {resumeHref ? (
-                    <li className="contact-item">
-                      <Download />
-                      <span className="contact-item-text">
-                        <span className="label">CV</span>
-                        <a href={resumeHref} target="_blank" rel="noopener noreferrer">
-                          Download CV (PDF)
-                          <span className="sr-only"> (opens in a new tab)</span>
-                        </a>
-                      </span>
-                    </li>
-                  ) : null}
-                  {profile.location ? (
-                    <li className="contact-item">
-                      <Pin />
-                      <span className="contact-item-text">
-                        <span className="label">Based in</span>
-                        <span>{profile.location}</span>
-                      </span>
-                    </li>
-                  ) : null}
-                </ul>
-                {profile.contact.preferences ? <p className="label">{profile.contact.preferences}</p> : null}
-              </div>
-
-              {features.email || features.database || env.demoMode ? (
-                <ContactForm email={email} />
-              ) : (
-                <div className="form vp-direct-contact">
-                  <span className="label">THE FASTEST WAY TO REACH ME</span>
-                  <h3>Have an idea? Let&apos;s talk.</h3>
-                  <p>I&apos;d love to hear about an internship, collaboration, or software project. Email me directly and I&apos;ll reply personally.</p>
-                  {email ? (
-                    <a className="btn btn-primary" href={`mailto:${email}?subject=Portfolio%20inquiry`}>
-                      <Mail /> Send me an email
-                    </a>
-                  ) : <p>Contact details are being updated.</p>}
-                  <p className="vp-contact-note">Direct email is available now. The on-site form will appear once secure message delivery is configured.</p>
-                </div>
-              )}
-            </div>
+export function Contact({ resumeHref }: { resumeHref?: string }) {
+  const { email, github, linkedin } = profile.links;
+  const hasForm = features.email || features.database || env.demoMode;
+  return (
+    <section id="contact" className="closing" aria-labelledby="contact-title">
+      <Waves />
+      <div className="container closing-content">
+        <div className="closing-status">
+          {profile.availability.open && (
+            <span className="signal">Available for work</span>
+          )}
+          {profile.location && <span>{profile.location}</span>}
+        </div>
+        <h2 id="contact-title">
+          Let&rsquo;s build
+          <br />
+          <span>something together.</span>
+        </h2>
+        <p className="closing-note">
+          Have a project in mind or a role on your team?
+          <br />
+          Tell me what you&rsquo;re working on.
+        </p>
+        {email && isEmail(email) && (
+          <div className="closing-mail">
+            <a
+              id="contact-email-text"
+              aria-label={`Email ${email}`}
+              href={`mailto:${email}`}
+            >
+              <Mail />
+              {email}
+              <ArrowUpRight />
+            </a>
+            <CopyButton
+              text={email}
+              targetId="contact-email-text"
+              label="Copy email address"
+            />
           </div>
-        </Reveal>
+        )}
+        <div className="closing-links">
+          {github && isHttpUrl(github) && (
+            <a href={github} target="_blank" rel="noopener noreferrer">
+              GitHub <ArrowUpRight />
+            </a>
+          )}
+          {linkedin && isHttpUrl(linkedin) && (
+            <a href={linkedin} target="_blank" rel="noopener noreferrer">
+              LinkedIn <ArrowUpRight />
+            </a>
+          )}
+          {resumeHref && (
+            <a href={resumeHref} download>
+              Download CV <Download />
+            </a>
+          )}
+        </div>
+        {hasForm && (
+          <details className="closing-form">
+            <summary>Send a message here</summary>
+            <ContactForm email={email} />
+          </details>
+        )}
       </div>
     </section>
   );

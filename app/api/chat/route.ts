@@ -2,13 +2,14 @@ import {guide} from "@/lib/guide";
 import { z } from "zod";
 import { profile } from "@/data/profile";
 import { getSettings } from "@/lib/store";
-import { applyProjectOverrides, getSiteContent } from "@/lib/content";
+import { applyProjectOverrides } from "@/lib/content";
 import { env, features } from "@/lib/env";
 import { buildChunks, retrieve, type Chunk } from "@/lib/knowledge";
 import { clientKey, isSameOrigin, readJson } from "@/lib/request";
 import { hitRateLimit } from "@/lib/store";
 
 const schema = z.object({
+  guide: z.enum(["Hiring", "Projects", "Freelance"]).default("Projects"),
   project: z.string().max(100).optional(),
   messages: z
     .array(
@@ -57,13 +58,12 @@ export async function POST(request: Request) {
 
   const messages = parsed.data.messages;
   const question = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
-  const { projects, repos } = /github|repositories|repos\b/i.test(question)
-    ? await getSiteContent() : {projects:applyProjectOverrides(await getSettings()),repos:[]};
-  const context = retrieve(question, buildChunks(projects, repos), 5);
+  const projects = applyProjectOverrides(await getSettings());
+  const context = retrieve(question, buildChunks(projects, []), 5);
   const sources = context.map((c) => c.title);
 
   const history = messages.filter(m=>m.role === "user").map(m=>m.content).slice(0,-1);
-  const answer = guide(question,projects,context,history,parsed.data.project);
+  const answer = guide(question,projects,context,history,parsed.data.project, parsed.data.guide);
   const local = () => Response.json(answer);
   if (!features.ai || answer.links.some(link => link.href !== "/#projects")) {
     return local();
@@ -79,9 +79,9 @@ export async function POST(request: Request) {
         temperature: 0.3,
         max_completion_tokens: 600,
         ...(isReasoning ? { reasoning_effort: "low" } : {}),
-        messages: [{ role: "system", content: systemPrompt(context) }, ...messages.slice(-8)],
+        messages: [{ role: "system", content: systemPrompt(context) + "\nVisitor focus: " + parsed.data.guide }, ...messages.slice(-8)],
       }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(5500),
     });
     if (!response.ok) {
       console.error("Groq error", response.status, await response.text());

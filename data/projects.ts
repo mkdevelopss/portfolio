@@ -20,11 +20,31 @@ export const statusLabels: Record<ProjectStatus, string> = {
  */
 export const projects: Project[] = [
   {
+    slug: "support-rag-chatbot",
+    image: {src: "/images/inkwell.webp", width: 1440, height: 900, alt: "Inkwell chat workspace using a sample employee session"},
+    title: "Inkwell · Document Q&A",
+    repoUrl: "https://github.com/mkdevelopss/Rag-bot",
+    summary:
+      "A document assistant that searches a shared company library and streams answers with source citations. The preview uses a demo session.",
+    status: "in-progress",
+    featured: true,
+    category: "ai",
+    solution:
+      "PDF text extraction, chunking, embeddings and ChromaDB similarity search feed grounded answers from Groq or Gemini, served by FastAPI.",
+    features: [
+      "Upload PDFs and policies",
+      "Answers grounded in retrieved text",
+      "States when the answer is not in the documents",
+    ],
+    technologies: ["Python", "FastAPI", "React", "ChromaDB", "Sentence Transformers", "Gemini API"],
+    visual: "pipeline",
+  },
+  {
     slug: "jazan-contractor",
     title: "Jazan Contractor",
     summary: "A UAE construction portfolio where clients can explore completed builds, estimate a budget and request a quote.",
     status: "completed",
-    featured: true,
+    featured: false,
     category: "web",
     problem: "A villa owner and an industrial client need different evidence before they contact a contractor.",
     solution: "I grouped projects by type and put a cost planner next to the enquiry flow. The public site sends requests to a separate team inbox.",
@@ -281,6 +301,7 @@ export const projects: Project[] = [
   },
   {
     slug: "spanscalenet",
+    image: { src: "/images/spanscalenet.webp", width: 1280, height: 800, alt: "CIFAR-10 test accuracy from the reported research results" },
     title: "SpanScaleNet",
     summary:
       "Research on a fourth way to scale CNNs: connection span, how many earlier blocks each block reads. 51 training runs on CIFAR-10, a pre-registered test, and a paper reporting the honest result.",
@@ -356,26 +377,6 @@ export const projects: Project[] = [
     visual: "classifier",
   },
   {
-    slug: "support-rag-chatbot",
-    image: {src: "/images/inkwell.webp", width: 1440, height: 900, alt: "Inkwell chat workspace using a sample employee session"},
-    title: "Inkwell · Document Q&A",
-    repoUrl: "https://github.com/mkdevelopss/Rag-bot",
-    summary:
-      "A document assistant that searches a shared company library and streams answers with source citations. The preview uses a demo session.",
-    status: "in-progress",
-    featured: false,
-    category: "ai",
-    solution:
-      "PDF text extraction, chunking, embeddings and ChromaDB similarity search feed grounded answers from Groq or Gemini, served by FastAPI.",
-    features: [
-      "Upload PDFs and policies",
-      "Answers grounded in retrieved text",
-      "States when the answer is not in the documents",
-    ],
-    technologies: ["Python", "FastAPI", "React", "ChromaDB", "Sentence Transformers", "Gemini API"],
-    visual: "pipeline",
-  },
-  {
     slug: "insurance-claim-prediction",
     image: {src: "/images/insurance-claims.webp", width: 868, height: 563, alt: "Notebook chart of claim counts by area cluster"},
     title: "Car Insurance Claim Prediction",
@@ -396,6 +397,7 @@ export const projects: Project[] = [
   },
   {
     slug: "skillswap-ai",
+    image: { src: "/images/skillswap-ai.webp", width: 1280, height: 800, alt: "UI concept for matching mentors and learners" },
     title: "SkillSwap AI",
     summary:
       "A multi-page platform for exchanging skills, with AI-based matching between learners and mentors, live session rooms, community feeds and real-time messaging.",
@@ -408,6 +410,7 @@ export const projects: Project[] = [
   },
   {
     slug: "netpulse",
+    image: { src: "/images/netpulse.webp", width: 1280, height: 800, alt: "UI concept with illustrative network health data" },
     title: "NetPulse",
     summary:
       "Is your internet actually down? A clickable prototype for Lahore that combines community outage reports, an ISP health score, an outage map, ISP comparison and a speed test.",
@@ -430,6 +433,7 @@ export const projects: Project[] = [
   },
   {
     slug: "realtime-chat-in-c",
+    image: { src: "/images/realtime-chat-in-c.webp", width: 1280, height: 800, alt: "Illustrative terminal conversation between two chat processes" },
     title: "Real-time Chat System in C",
     summary:
       "A multi-user chat system where processes communicate through POSIX shared memory, with semaphores and threads preventing race conditions.",
@@ -447,6 +451,7 @@ export const projects: Project[] = [
   },
   {
     slug: "java-quiz-app",
+    image: { src: "/images/java-quiz-app.webp", width: 1280, height: 800, alt: "UI concept showing a Java inheritance quiz" },
     title: "AI-Powered Java Quiz App",
     summary: "An interactive quiz app that uses an LLM API to generate and evaluate Java OOP questions.",
     status: "completed",
@@ -458,7 +463,7 @@ export const projects: Project[] = [
   },
   {
     slug: "portfolio-site",
-    image: { src: "/images/portfolio.webp", width: 1440, height: 900, alt: "My portfolio with Jazan in the interactive project showcase" },
+    image: { src: "/images/portfolio.webp", width: 1440, height: 900, alt: "Muzammil Khalid portfolio with the Neural Bloom animation" },
     title: "This Portfolio",
     summary:
       "The site you are on: Next.js and MongoDB, with live GitHub data, a contact form that saves and emails messages, a private admin dashboard and an AI assistant.",

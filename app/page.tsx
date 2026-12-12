@@ -1,3 +1,4 @@
+import { CursorCrew } from "@/components/visuals/CursorCrew";
 import { Workshop } from "@/components/experience/Workshop";
 import { Footer } from "@/components/layout/Footer";
 import { Header, type NavItem } from "@/components/layout/Header";
@@ -10,7 +11,7 @@ import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { Stats } from "@/components/sections/Stats";
 import { QuickLinks } from "@/components/sections/QuickLinks";
-import { PointerGlow } from "@/components/ui/PointerGlow";
+import { Showcase } from "@/components/sections/Showcase";
 import { experience } from "@/data/experience";
 import { profile } from "@/data/profile";
 import { getSiteContent } from "@/lib/content";
@@ -32,8 +33,9 @@ export default async function Home() {
   const liveProjects = projects.filter((p) => p.image && isHttpUrl(p.demoUrl));
 
   const items: NavItem[] = [
-    { id: "lab", label: "Demos" },
+    ...(liveProjects.length ? [{ id: "live", label: "Live sites" }] : []),
     { id: "projects", label: "Projects" },
+    { id: "lab", label: "Demos" },
     ...(github && repos.length > 0 ? [{ id: "github", label: "GitHub" }] : []),
     ...(hasJourney ? [{ id: "experience", label: "Experience" }] : []),
     { id: "about", label: "About" },
@@ -47,10 +49,12 @@ export default async function Home() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <PointerGlow />
       <Header name={profile.name} shortName={profile.shortName} items={items} resumeHref={resumeHref} />
+      <CursorCrew />
       <main id="main" className="vp-main" tabIndex={-1}>
-        <Hero resumeHref={resumeHref} projectCount={projects.length} liveProjects={liveProjects} />
+        <Hero resumeHref={resumeHref} hasLiveSites={liveProjects.length > 0} />
+        {liveProjects.length > 0 && <Showcase projects={liveProjects} />}
+        <Projects projects={projects} />
         <Stats
           projectCount={projects.length}
           repoCount={repoSource === "live" ? repos.length : null}
@@ -58,10 +62,9 @@ export default async function Home() {
           technologies={technologies.size}
         />
         <Workshop food={projects.some(p=>p.slug==="fooddora")} market={projects.some(p=>p.slug==="marketbid")} />
-        <Projects projects={projects} />
         <QuickLinks />
         {github ? (
-          <GitHubRepos repos={repos} profileUrl={github} username={env.githubUser} source={repoSource} />
+          <GitHubRepos projects={projects} repos={repos} profileUrl={github} username={env.githubUser} source={repoSource} />
         ) : null}
         {hasJourney ? <Journey experience={experience} education={profile.education} /> : null}
         <About />

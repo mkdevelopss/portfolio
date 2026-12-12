@@ -34,6 +34,18 @@ interface GitHubRepo {
 
 /** Used only when GitHub cannot be reached. Names are real repos; no numbers are invented. */
 const fallback: Repo[] = [
+  ...[
+    ["Rag-bot", "Document Q&A with source citations and a shared library.", "Python"],
+    ["hal-pk", "A gadget storefront organized by everyday problems.", "HTML"],
+    ["ai-pr-reviewer", "Compare pull request changes with ticket requirements.", "Python"],
+    ["github-repo-analyzer", "Explore repository languages, activity and structure.", "Python"],
+    ["brief-to-jira-tickets", "Turn client briefs into development tickets and open questions.", "Python"],
+    ["pr-review-demo", "Example pull request and validator tests for review.", "Python"],
+    ["portfolio", "This website, including project demos and the assistant.", "TypeScript"],
+  ].map(([name,description,language]) => ({
+    name,description,language,stars:null,url:"https://github.com/mkdevelopss/"+name,
+    homepage:"",pushedAt:null,topics:[],
+  })),
   {
     name: "groq-chatbot",
     description: "Full-stack chatbot on the Groq API with FastAPI, SQLite and JavaScript.",
@@ -87,7 +99,7 @@ export async function getRepos(): Promise<RepoResult> {
   try {
     const response = await fetch(
       `https://api.github.com/users/${encodeURIComponent(env.githubUser)}/repos?per_page=100&sort=pushed`,
-      { headers, next: { revalidate: 3600, tags: ["github"] }, signal: AbortSignal.timeout(6000) },
+      { headers, next: { revalidate: 3600, tags: ["github"] }, signal: AbortSignal.timeout(1800) },
     );
     if (!response.ok) throw new Error(`GitHub responded ${response.status}`);
     const data = (await response.json()) as GitHubRepo[];

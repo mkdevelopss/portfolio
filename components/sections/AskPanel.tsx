@@ -9,13 +9,13 @@ interface Message {
   links?: {label:string;href:string}[];
 }
 
-const suggestions = [
-  "Which websites are live?",
-  "What did he do at Devsinc?",
-  "Which projects use LLMs?",
-  "Show me his CV",
-  "How much for a website?",
-  "How can I contact him?",
+const guides = [
+  { label: "Projects", prompt: "Find a project by technology or explore a live demo.",
+    questions: ["Which websites are live?", "Which projects use LLMs?", "Show AI projects", "Show projects using FastAPI"] },
+  { label: "Hiring", prompt: "Check experience, education, availability or download the CV.",
+    questions: ["What did he do at Devsinc?", "What is his education?", "Show me his CV", "Is he available?"] },
+  { label: "Freelance", prompt: "Explore similar work and put together a project request.",
+    questions: ["How much for a website?", "Help me prepare a project brief", "Show Jazan Contractor", "How can I contact him?"] },
 ];
 
 /**
@@ -23,7 +23,13 @@ const suggestions = [
  * only from this site's content (retrieval first, then the Groq model).
  */
 export function AskPanel({ name, close, reset, project }: { name: string; close: () => void; reset: () => void; project?: string }) {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [mode, setMode] = useState(0);
+  const guide = guides[mode];
+  const [threads, setThreads] = useState<Message[][]>(() => guides.map(() => []));
+  const messages = threads[mode];
+  const setMessages = (next: Message[]) => setThreads(current =>
+    current.map((thread, i) => i === mode ? next : thread)
+  );
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -47,9 +53,11 @@ export function AskPanel({ name, close, reset, project }: { name: string; close:
       if(navigator.doNotTrack!=="1" && !("globalPrivacyControl" in navigator && navigator.globalPrivacyControl))navigator.sendBeacon?.("/api/pulse?event=assistant");
       const response = await fetch("/api/chat", {
         method: "POST",
+        signal: AbortSignal.timeout(10000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           project,
+          guide: guide.label,
           messages: next.slice(-8).map(({ role, content }) => ({ role, content: content.slice(0, 1000) })),
         }),
       });
@@ -92,12 +100,16 @@ export function AskPanel({ name, close, reset, project }: { name: string; close:
               AI
             </span>
             <p>
-              Hi! I can show you {first}’s work, explain his role on a project or help you get a website quote.
+              {guide.prompt}
             </p>
+          </div>
+          <div className="guide-tabs" role="group" aria-label="Assistant mode">
+            {guides.map((item,i)=><button key={item.label} aria-pressed={mode===i} disabled={pending}
+              onClick={()=>{setMode(i); setError("");}}>{item.label}</button>)}
           </div>
           {messages.length === 0 ? (
             <ul className="ask-suggestions" aria-label="Suggested questions">
-              {(project ? ["Explain this project", ...suggestions] : suggestions).map((s) => (
+              {(project && mode===0 ? ["Explain this project", ...guide.questions] : guide.questions).map((s) => (
                 <li key={s}>
                   <button type="button" className="chip" onClick={() => void ask(s)}>
                     {s}

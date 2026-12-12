@@ -14,7 +14,7 @@ export function Assistant({ name }: { name: string }) {
     const panel = dialog.current;
     if (!panel || panel.open) return;
     panel.showModal();
-    panel.querySelector("input")?.focus({ preventScroll: true });
+    if (matchMedia("(pointer: fine)").matches) panel.querySelector("input")?.focus({ preventScroll: true });
   }
 
   useEffect(() => {
@@ -35,7 +35,10 @@ export function Assistant({ name }: { name: string }) {
       <span className="agent-face" aria-hidden="true"><i/><i/></span>
     </button>
     <dialog ref={dialog} id="mk-agent" aria-labelledby="ask-title"
-      onClose={() => launcher.current?.focus({preventScroll:true})}
+      onClose={() => {
+        const trigger = launcher.current;
+        trigger?.focus({preventScroll:true});
+      }}
       onClick={e => {
         if (e.target === e.currentTarget || (e.target as Element).closest("a")) dialog.current?.close();
       }}>

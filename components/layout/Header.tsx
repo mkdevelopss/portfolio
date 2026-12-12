@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "@/components/ui/Icons";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export interface NavItem {
@@ -21,7 +22,7 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const idKey = items.map((item) => item.id).join(",");
 
-  // Marks the nav link for the section under the middle of the viewport.
+  // Marks the nav link for the section just below the sticky header.
   useEffect(() => {
     const ids = ["top", ...idKey.split(",")];
     const elements = ids
@@ -32,8 +33,8 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
     function observeSections() {
       observer?.disconnect();
       // Percentage root margins resolve against width, so use viewport-height pixels.
-      const top = Math.round(window.innerHeight * 0.4);
-      const bottom = Math.round(window.innerHeight * 0.55);
+      const top = Math.min(140, Math.round(window.innerHeight * 0.4));
+      const bottom = window.innerHeight - top - 24;
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
@@ -80,19 +81,21 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
     <header className="site-header">
       <div className="container">
         <a className="brand" href="#top" aria-label={`${name}, back to top`}>
-          <span className="brand-mark" aria-hidden="true">
-            {shortName}
-          </span>
-          <span aria-hidden="true">{name}</span>
+          <svg className="monogram" viewBox="0 0 60 32" aria-hidden="true">
+            <path fill="currentColor" d="M0 30 6 2h6l6 15L30 2h7l-6 28h-7l3.5-16-11 13L11 14 7 30Z"/>
+            <path fill="var(--orbit)" d="M34 30 40 2h7l-2.5 11L55 2h5L47 16l10 14h-9l-5-9-2 9Z"/>
+          </svg>
         </a>
 
         <nav className="nav-desktop" aria-label="Primary">
-          {items.map((item) => (
+          {[{ id: "top", label: "Home" }, ...items.filter(item =>
+            ["live", "projects", "experience", "about"].includes(item.id)
+          )].map((item) => (
             <a
               key={item.id}
               className="nav-link"
               href={`#${item.id}`}
-              aria-current={active === item.id ? "true" : undefined}
+              aria-current={(active || "top") === item.id ? "true" : undefined}
             >
               {item.label}
             </a>
@@ -100,13 +103,8 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
         </nav>
 
         <div className="header-actions">
-          {resumeHref ? (
-            <a className="btn btn-secondary header-cv" href={resumeHref} target="_blank" rel="noopener noreferrer">
-              CV
-              <span className="sr-only"> (PDF, opens in a new tab)</span>
-            </a>
-          ) : null}
           <ThemeToggle />
+          <a className="talk" href="#contact">Let’s talk <ArrowUpRight /></a>
           <button
             type="button"
             className="icon-btn menu-toggle"
@@ -115,7 +113,8 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
           >
-            Menu
+            <span className="sr-only">Menu</span>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 8h18M8 16h13"/></svg>
           </button>
         </div>
       </div>
@@ -135,6 +134,7 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
               </span>
               {name}
             </span>
+            <ThemeToggle />
             <button type="button" className="icon-btn" onClick={closeMenu}>
               Close
             </button>

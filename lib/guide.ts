@@ -36,7 +36,7 @@ function match(text:string,projects:Project[]) {
   const clean = (s:string) => " "+s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";
   return projects.filter(p=>[p.title,p.slug,...(aliases[p.slug]??[])].some(term=>clean(text).includes(clean(term))));
 }
-export function guide(q:string,projects:Project[],context:Chunk[],history:string[]=[],page?:string){
+export function guide(q:string,projects:Project[],context:Chunk[],history:string[]=[],page?:string,focus="Projects"){
  const question=q.toLowerCase();
  const intent=predict(question);
  const named=match(q,projects);
@@ -51,6 +51,14 @@ export function guide(q:string,projects:Project[],context:Chunk[],history:string
    ...(p.slug === "fooddora" ? [{label:"Try a practice order",href:"https://fooddora.app/for-restaurants#demo"}] : []),
  ];
  const contact = [{label:"Email Muzammil",href:"mailto:"+profile.links.email},{label:"Contact details",href:"/#contact"}];
+ if (focus==="Freelance" && /brief|prepare a request|start a project/.test(question) && !named.length) {
+   const template = "Goal: \nAudience: \nKey features: \nDeadline: \nBudget range: ";
+   return result("Tell Muzammil who will use your product, the main task they need to finish and your deadline. The email draft includes space for a budget and feature list.",
+     [{label:"Draft a project email",href:"mailto:"+profile.links.email+"?subject=Project%20brief&body="+encodeURIComponent(template)}]);
+ }
+ if (focus==="Hiring" && /summary|overview|background/.test(question) && !named.length) {
+   return result(profile.title+". "+profile.availability.text+".",[{label:"Hiring summary",href:"/recruiter"},{label:"Experience",href:"/#experience"}]);
+ }
  if (/\b(cv|resume|résumé|recruiter)\b/.test(question)) {
    return result("Here’s Muzammil’s CV and a short overview of his experience, education and projects.",
     [{label:"Open CV",href:profile.links.resume!},{label:"Recruiter view",href:"/recruiter"}]);

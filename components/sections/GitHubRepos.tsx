@@ -1,3 +1,5 @@
+import Image from "next/image";
+import type { Project } from "@/data/types";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, Repo, Star } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
@@ -5,6 +7,7 @@ import type { Repo as RepoData } from "@/lib/github";
 import { isHttpUrl } from "@/lib/utils";
 
 interface GitHubReposProps {
+  projects: Project[];
   repos: RepoData[];
   profileUrl: string;
   username: string;
@@ -27,9 +30,17 @@ const languageColors: Record<string, string> = {
 
 const monthYear = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 
-export function GitHubRepos({ repos, profileUrl, username, source }: GitHubReposProps) {
+export function GitHubRepos({ projects, repos, profileUrl, username, source }: GitHubReposProps) {
   if (repos.length === 0) return null;
-  const shown = repos;
+  const covers = new Map(projects.flatMap(p =>
+    p.repoUrl && p.image ? [[p.repoUrl.toLowerCase(), p.image] as const] : []
+  ));
+  covers.set("https://github.com/mkdevelopss/hal-pk", {
+    src: "/images/hal-pk.webp", width: 1280, height: 800, alt: "Hal.pk storefront built from the repository"
+  });
+  covers.set("https://github.com/mkdevelopss/pr-review-demo", {
+    src: "/images/pr-demo.webp", width: 1280, height: 800, alt: "Source excerpt from test_validators.py"
+  });
 
   return (
     <section id="github" className="section section-alt" aria-labelledby="github-title">
@@ -56,8 +67,15 @@ export function GitHubRepos({ repos, profileUrl, username, source }: GitHubRepos
         </div>
         <Reveal>
           <ul className="repo-grid">
-            {shown.map((repo) => (
+            {repos.map((repo) => {
+              const cover = covers.get(repo.url.toLowerCase());
+              return (
               <li key={repo.name} className="repo spot">
+                {cover && (
+                  <a href={repo.url} className="repo-shot" target="_blank" rel="noopener noreferrer" aria-label={`Open ${repo.name} on GitHub`}>
+                    <Image {...cover} alt={cover.alt} unoptimized />
+                  </a>
+                )}
                 <div className="repo-top">
                   <Repo />
                   <h3>
@@ -103,7 +121,7 @@ export function GitHubRepos({ repos, profileUrl, username, source }: GitHubRepos
                   ) : null}
                 </div>
               </li>
-            ))}
+            );})}
           </ul>
         </Reveal>
       </div>

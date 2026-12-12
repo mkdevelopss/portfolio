@@ -1,72 +1,35 @@
 import Link from "next/link";
-import { Atmosphere } from "@/components/experience/Atmosphere";
-import type { CSSProperties } from "react";
-import { ArrowRight, Code, Download, Mail, Pin, Profile } from "@/components/ui/Icons";
-import { Showcase } from "./Showcase";
-import type { Project } from "@/data/types";
+import { ArrowRight, Download, Mail, Pin, ArrowUpRight } from "@/components/ui/Icons";
+import { Sculpture } from "@/components/visuals/Sculpture";
+import { BuildLine } from "@/components/visuals/BuildLine";
 import { profile } from "@/data/profile";
-import { isEmail, isHttpUrl } from "@/lib/utils";
 
-const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
-
-export function Hero({
-  resumeHref,
-  projectCount,
-  liveProjects,
-}: {
-  resumeHref?: string;
-  projectCount: number;
-  liveProjects: Project[];
-}) {
-  const { email, github, linkedin } = profile.links;
+export function Hero({ resumeHref, hasLiveSites }: { resumeHref?: string; hasLiveSites: boolean }) {
+  const { github, linkedin, email } = profile.links;
   return (
-    <section id="top" className="hero vp-hero" aria-label="Introduction">
-      <Atmosphere />
-      <div className="vp-orb vp-orb-two" aria-hidden="true" />
-      <div className="container">
-        <div className="hero-grid vp-hero-grid">
-          <div className="hero-copy">
-            {profile.availability.open ? (
-              <p className="availability rise" style={stagger(0)}>
-                <span className="dot" aria-hidden="true" />
-                {profile.availability.text}
-              </p>
-            ) : null}
-            <p className="vp-eyeline rise" style={stagger(1)}>SOFTWARE ENGINEERING · AI &amp; FULL STACK</p>
-            <h1 className="rise" style={stagger(1)}>
-              {profile.name.split(" ")[0]}<br/>
-              <span className="accent">{profile.name.split(" ").slice(1).join(" ")}.</span>
-            </h1>
-            <p className="hero-intro rise" style={stagger(3)}>I build software for everyday decisions, from finding a repair shop in Lahore to getting a dinner order to the right table.</p>
-            <p className="hero-title rise" style={stagger(3)}>BS Software Engineering at UMT · AI/ML experience at Devsinc</p>
-            <div className="hero-ctas rise" style={stagger(4)}>
-              <a className="btn btn-primary" href="#projects">
-                View {projectCount} projects <ArrowRight />
-              </a>
-              <Link className="btn btn-secondary" href="/recruiter">Recruiter view</Link>
-              {resumeHref ? (
-                <a className="btn cv-action" href={resumeHref} target="_blank" rel="noopener noreferrer">
-                  <Download /> Download CV<span className="sr-only"> (PDF, opens in a new tab)</span>
-                </a>
-              ) : (
-                <a className="btn btn-secondary" href="#contact">Get in touch</a>
-              )}
-            </div>
-            <ul className="hero-links rise" style={stagger(5)} aria-label="Other profiles">
-              {isHttpUrl(github) ? (
-                <li><a href={github} target="_blank" rel="noopener noreferrer"><Code /> GitHub<span className="sr-only"> (opens in a new tab)</span></a></li>
-              ) : null}
-              {isHttpUrl(linkedin) ? (
-                <li><a href={linkedin} target="_blank" rel="noopener noreferrer"><Profile /> LinkedIn<span className="sr-only"> (opens in a new tab)</span></a></li>
-              ) : null}
-              {email && isEmail(email) ? (
-                <li><a href={"mailto:" + email}><Mail /> Email me</a></li>
-              ) : null}
-            </ul>
-            {profile.location ? <p className="hero-location rise" style={stagger(5)}><Pin /> Based in {profile.location}</p> : null}
+    <section id="top" className="orbit" aria-label="Introduction">
+      <div className="container orbit-grid">
+        <div className="orbit-copy">
+          {profile.availability.open && <p className="signal">Available for work</p>}
+          <h1>{profile.name.split(" ")[0]}<br /><span>{profile.name.split(" ").slice(1).join(" ")}.</span></h1>
+          <p className="role">AI &amp; Full-Stack Developer</p>
+          <BuildLine />
+          <p className="bio">Based in Lahore, I work on projects from document search to repair marketplaces. I study software engineering at UMT and worked in AI/ML at Devsinc.</p>
+          <div className="orbit-actions">
+            <a href="#projects">View projects <ArrowRight /></a>
+            {resumeHref && <a href={resumeHref} download><Download /> Download CV</a>}
           </div>
-
-          <Showcase projects={liveProjects} />
+          <div className="social">
+            {github && <a href={github} aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.14c-3.2.7-3.87-1.35-3.87-1.35-.53-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.35.96.1-.75.41-1.26.74-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.76 0C17.1 5.11 18.07 5.42 18.07 5.42c.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.69.42.36.78 1.06.78 2.13v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg></a>}
+            {linkedin && <a href={linkedin} aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M4 2h16q2 0 2 2v16q0 2-2 2H4q-2 0-2-2V4q0-2 2-2Zm1 7h3v10H5Zm1.5-4.8a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM10 9v10h3v-5.2c0-3 3.2-3.1 3.2 0V19h3v-6c0-5.2-4.6-4.9-6.2-2.7V9Z"/></svg></a>}
+            {email && <a href={"mailto:"+email} aria-label="Email Muzammil"><Mail /></a>}
+            <Link href="/recruiter">Recruiter view <ArrowUpRight /></Link>
+          </div>
+        </div>
+        <Sculpture />
+        <div className="orbit-foot">
+          <a href={hasLiveSites ? "#live" : "#projects"}><ArrowRight /> Scroll to explore</a>
+          <span><Pin /> {profile.location}</span>
         </div>
       </div>
     </section>
