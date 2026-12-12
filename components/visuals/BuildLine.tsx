@@ -51,6 +51,15 @@ export function BuildLine() {
       timer = window.setTimeout(tick, first ? 4250 : 2100);
       first = false;
     }
+    const replay = study.querySelector(".replay-build");
+    const restart = () => {
+      first = deleting = true;
+      index = 0;
+      value = phrases[index] + ".";
+      setWord(value);
+      sync();
+    };
+    replay?.addEventListener("click", restart);
     const observer = new MutationObserver(sync);
     observer.observe(study, {
       attributes: true,
@@ -62,6 +71,7 @@ export function BuildLine() {
     return () => {
       clearTimeout(timer);
       observer.disconnect();
+      replay?.removeEventListener("click", restart);
       document.removeEventListener("visibilitychange", sync);
       motion.removeEventListener("change", sync);
     };

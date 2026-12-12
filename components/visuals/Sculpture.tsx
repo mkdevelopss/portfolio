@@ -158,6 +158,9 @@ export function Sculpture() {
       <button aria-label="Next sculpture" onClick={()=>setMode((mode+1)%studies.length)}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>
       </button>
+      <button type="button" className="replay-build" aria-label="Replay opening animation" title="Replay opening animation">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8a6.6 6.6 0 1 1 .6 5.1M3.5 3.5V8H8" /></svg>
+      </button>
       <button aria-label={playing ? "Pause animation" : "Play animation"} onClick={()=>setPlaying(!playing)}>
         <svg viewBox="0 0 20 20" aria-hidden="true">{playing ? <path d="M7 5v10m6-10v10"/> : <path d="M6 4v12l10-6Z" />}</svg>
       </button>

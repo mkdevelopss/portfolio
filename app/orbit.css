@@ -419,3 +419,24 @@
   .preview-track {display:grid;grid-auto-flow:row;grid-template-columns:1fr 1fr;overflow:visible}
   .preview-controls {display:none}
 }
+
+/* Keep the pen, selection and element in one coordinate system. */
+.crew-guide {position:absolute;inset:0;overflow:visible;pointer-events:none}
+.crew-guide path {filter:drop-shadow(0 0 4px #70caff75)}
+.crew-frame[data-snap]::before {
+  content:"";position:absolute;inset:-10px -1px;
+  border-inline:1px dashed #68c5ffd4;
+}
+.crew-caret[data-undo]::after {
+  content:"";position:absolute;left:9px;bottom:-26px;width:25px;height:19px;
+  border-radius:5px;box-shadow:0 2px 10px #0b0b2960;
+  background:#433792 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14' viewBox='0 0 24 18'%3E%3Cpath d='M2 9l6-7h14v14H8z M12 6l6 6m0-6-6 6' fill='none' stroke='white' stroke-linejoin='round' stroke-width='1.7'/%3E%3C/svg%3E") no-repeat center;
+}
+.vp-main :is(.avatar,.portrait)[data-fitting] {transform-origin:top left}
+body:has(.cursor-crew[data-ready]) .vp-main .reveal {transform:none;transition:none}
+body:has(.cursor-crew[data-ready]) .vp-main .section :is(h2,article,li,.eyebrow) {animation:none}
+body:not(:has(.cursor-crew[data-ready])) .study-controls .replay-build {display:none}
+@media(max-width:380px){
+  .study-controls {gap:.34rem;font-size:.6rem}
+  .study-controls button {width:35px;height:35px}
+}
