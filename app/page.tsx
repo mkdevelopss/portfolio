@@ -29,7 +29,7 @@ export default async function Home() {
 
   const technologies = new Set(projects.flatMap((p) => p.technologies.map((t) => t.toLowerCase())));
   const completed = projects.filter((p) => p.status === "completed").length;
-  const heroProject = projects.find((p) => p.slug === "groq-chatbot") ?? projects.find((p) => p.featured) ?? projects[0];
+  const liveProjects = projects.filter((p) => p.image && isHttpUrl(p.demoUrl));
 
   const items: NavItem[] = [
     { id: "projects", label: "Projects" },
@@ -49,7 +49,7 @@ export default async function Home() {
       <PointerGlow />
       <Header name={profile.name} shortName={profile.shortName} items={items} resumeHref={resumeHref} />
       <main id="main" className="vp-main" tabIndex={-1}>
-        <Hero resumeHref={resumeHref} projectCount={projects.length} featuredProject={heroProject} />
+        <Hero resumeHref={resumeHref} projectCount={projects.length} liveProjects={liveProjects} />
         <Stats
           projectCount={projects.length}
           repoCount={repoSource === "live" ? Math.min(repos.length, 9) : null}

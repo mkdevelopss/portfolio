@@ -247,3 +247,66 @@
 @media (prefers-reduced-motion:reduce) {
   .vp-hero .rise, .vp-main .feature, .vp-main .card { animation:none!important; transition:none!important; }
 }
+
+/* The live work reel */
+.studio {position:relative;isolation:isolate;min-width:0;width:100%;max-width:46rem;margin:auto}
+.studio::before,.studio::after {content:"";position:absolute;z-index:-1;inset:1% 1% 14%;border-radius:1.7rem;pointer-events:none}
+.studio::before {background:linear-gradient(125deg,#b885ff,#8252cd 60%,#491585);transform:rotate(4deg)}
+.studio::after {border:1px solid #a46cec88;transform:rotate(-5deg)}
+.studio-frame {border-radius:1.25rem;overflow:hidden;box-shadow:0 22px 50px -16px #3a126c80;background:#20152e;color:white;border:1px solid #915fc4;touch-action:pan-y}
+.studio-screen,.work-preview {display:block;overflow:hidden;border-radius:inherit}
+.studio-screen {aspect-ratio:1.6;cursor:alias}
+.studio-screen img,.studio-strip img {display:block;width:100%;height:100%;object-fit:cover}
+.studio-strip {margin:1.7rem auto 0;display:flex;align-items:center;justify-content:center;gap:clamp(5px,.75vw,12px)}
+.studio-strip button {border:1px solid var(--vp-border);background:var(--vp-card);color:var(--vp-ink);font-size:1.28rem;display:grid;place-items:center;width:44px;height:44px;cursor:pointer;border-radius:50%;padding:0}
+.studio-strip button[aria-pressed] {width:13%;height:auto;aspect-ratio:1.6;border:0;border-radius:8px;overflow:hidden;opacity:.68;box-shadow:0 3px 10px #361b5c22}
+.studio-strip button[aria-pressed=true] {opacity:1;outline:2px solid var(--vp-primary);outline-offset:3px}
+.studio-strip button:hover {opacity:1;color:var(--vp-primary)}
+.vp-hero .hero-title {font-size:.88rem;line-height:1.5;color:var(--muted);max-width:none}
+.vp-hero .hero-intro {font-size:clamp(1rem,1.25vw,1.16rem);line-height:1.55;max-width:44ch;margin:1.3rem 0 .8rem}
+.vp-hero h1 {font-size:clamp(3.4rem,6.65vw,6.7rem);line-height:.95}
+.vp-main .visit {order:-1;padding:.45rem .85rem;background:var(--vp-plum);color:var(--bg);border-radius:2rem;text-decoration:none}
+.vp-main .visit:hover {background:var(--vp-primary);color:var(--bg)}
+.vp-main .archive-more {display:flex;margin:2rem auto 0}
+.vp-main .card .work-preview,.vp-main .feature .work-preview {border-radius:15px;flex:none}
+#projects .card-grid .card:has(.work-preview img) {display:flex;flex-direction:column;align-items:stretch}
+#projects .card .work-preview:has(img) .cover {aspect-ratio:1.6;width:100%;height:auto}
+@media(min-width:961px) {
+ #projects .featured {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #projects .card-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #projects .card-grid > :last-child:nth-child(odd) {grid-column:auto}
+ #projects .card-grid .card {display:flex;flex-direction:column;align-items:stretch}
+}
+@media(max-width:960px) {
+ .vp-hero .vp-hero-grid {grid-template-columns:1fr;gap:2rem}
+ .vp-hero h1 {font-size:clamp(3.3rem,10vw,5.5rem)}
+ .vp-hero h1 br {display:none}
+ .vp-hero h1 .accent {display:inline-block;margin-left:.2em}
+ .studio {max-width:40rem}
+}
+@media(max-width:600px) {
+ .vp-hero h1 {font-size:clamp(2.65rem,13.4vw,4.7rem)}
+ .vp-hero h1 br {display:block}
+ .vp-hero h1 .accent {margin-left:0}
+ .vp-hero .hero-intro {margin:.85rem 0 .6rem;font-size:.94rem}
+ .vp-hero .hero-title {font-size:.77rem}
+ .vp-hero .hero-location {display:none}
+ .studio-strip {margin-top:1.1rem}
+ .studio-strip button[aria-pressed] {width:12%;border-radius:5px;min-height:30px}
+ .studio .vp-window-title {font-size:clamp(.47rem,2.3vw,.65rem)}
+ .studio .vp-showcase-info strong {font-size:.97rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .studio-screen img {animation:screen-in .48s cubic-bezier(.22,.8,.25,1) both}
+ .studio-strip button,.studio-frame {transition:transform .35s ease,opacity .25s ease}
+ .studio-strip button:hover {transform:translateY(-3px)}
+ .studio::before {animation:drift 9s ease-in-out infinite alternate}
+ @keyframes screen-in {from {opacity:.3;transform:scale(1.035)} to {opacity:1;transform:scale(1)}}
+ @keyframes drift {to {transform:rotate(1deg) translateY(-6px)}}
+}
+.studio-screen {border-radius:0}
+@media(max-width:640px){
+ .vp-main #projects .filters {flex-wrap:wrap;overflow:visible;gap:.4rem}
+ .vp-main #projects .filters .chip {font-size:.7rem;padding:.4rem .65rem}
+ .studio-strip button[aria-pressed] {min-height:34px}
+}

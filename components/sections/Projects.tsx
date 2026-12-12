@@ -11,7 +11,7 @@ import { categoryLabels } from "@/data/projects";
 import type { Project, ProjectCategory } from "@/data/types";
 import { isHttpUrl } from "@/lib/utils";
 
-type Filter = "all" | ProjectCategory;
+type Filter = "all" | "live" | ProjectCategory;
 
 function Tags({ project, max }: { project: Project; max: number }) {
   const tags = project.technologies.length > 0 ? project.technologies : project.features;
@@ -38,11 +38,11 @@ function Links({ project, onOpen, primary }: { project: Project; onOpen: (p: Pro
         Quick view<span className="sr-only"> for {project.title}</span> <ArrowRight />
       </button>
       <Link className="vp-case-link" href={`/projects/${project.slug}`}>
-        Full case study <ArrowUpRight />
+        Case study <ArrowUpRight />
       </Link>
       {demo ? (
-        <a className="text-link" href={demo} target="_blank" rel="noopener noreferrer">
-          Live demo <ArrowUpRight />
+        <a className="text-link visit" href={demo} target="_blank" rel="noopener noreferrer">
+          Visit site <ArrowUpRight />
           <span className="sr-only"> of {project.title} (opens in a new tab)</span>
         </a>
       ) : null}
@@ -58,6 +58,7 @@ function Links({ project, onOpen, primary }: { project: Project; onOpen: (p: Pro
 
 export function Projects({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Project | null>(null);
 
@@ -66,29 +67,34 @@ export function Projects({ projects }: { projects: Project[] }) {
   );
   const needle = query.trim().toLowerCase();
   const visible = projects.filter((project) => {
-    if (filter !== "all" && project.category !== filter) return false;
+    if (filter === "live" && !isHttpUrl(project.demoUrl)) return false;
+    if (filter !== "live" && filter !== "all" && project.category !== filter) return false;
     if (!needle) return true;
     return [project.title, project.summary, project.category, ...project.technologies, ...project.features]
       .join(" ").toLowerCase().includes(needle);
   });
   const featured = visible.filter((project) => project.featured);
-  const supporting = visible.filter((project) => !project.featured);
+  const remaining = visible.filter((project) => !project.featured);
+  const supporting = filter === "all" && !needle && !expanded ? remaining.slice(0, 6) : remaining;
 
   return (
     <section id="projects" className="section" aria-labelledby="projects-title">
       <div className="container">
         <div className="section-head">
           <div>
-            <p className="eyebrow">Selected work · Proof of craft</p>
-            <h2 id="projects-title">Work worth exploring<span className="vp-project-total"> ({projects.length})</span></h2>
+            <p className="eyebrow">Project archive</p>
+            <h2 id="projects-title">Selected work<span className="vp-project-total"> ({projects.length})</span></h2>
             <p>
-              Real applications, experiments and systems projects. Open a quick preview or explore the complete technical case study.
+              Visit a live site or open a case study to see how I built it.
             </p>
           </div>
           {categories.length > 1 ? (
             <div className="filters" role="group" aria-label="Filter projects by category">
               <button type="button" className="chip" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
                 All ({projects.length})
+              </button>
+              <button type="button" className="chip" aria-pressed={filter === "live"} onClick={() => setFilter("live")}>
+                Live sites ({projects.filter(p => isHttpUrl(p.demoUrl)).length})
               </button>
               {categories.map((category) => (
                 <button
@@ -115,16 +121,18 @@ export function Projects({ projects }: { projects: Project[] }) {
           {query ? <button className="vp-clear-search" type="button" onClick={() => setQuery("")}>Clear search</button> : null}
         </div>
         <p className="label project-count" role="status" aria-live="polite" aria-atomic="true">
-          Showing {visible.length} of {projects.length} {projects.length === 1 ? "project" : "projects"}
+          Showing {featured.length + supporting.length} of {projects.length} {projects.length === 1 ? "project" : "projects"}
         </p>
 
         {featured.length > 0 ? (
           <div className="featured">
-            {featured.map((project, index) => (
+            {featured.map((project) => (
               <Reveal key={project.slug}>
                 <article className="feature spot">
                   <div className="feature-cover">
-                    <ProjectCover project={project} idPrefix="feature" priority={index === 0} />
+                    <Link className="work-preview" href={`/projects/${project.slug}`} aria-label={`Explore ${project.title}`}>
+                      <ProjectCover project={project} idPrefix="feature" />
+                    </Link>
                   </div>
                   <div className="feature-copy">
                     <div className="meta-row">
@@ -146,14 +154,16 @@ export function Projects({ projects }: { projects: Project[] }) {
           <>
             {featured.length > 0 ? (
               <div className="more-head">
-                <h3>More projects ({supporting.length})</h3>
+                <h3>More projects</h3>
               </div>
             ) : null}
             <div className="card-grid">
               {supporting.map((project) => (
                 <Reveal key={project.slug}>
                   <article className="card spot">
-                    <ProjectCover project={project} idPrefix="card" />
+                    <Link className="work-preview" href={`/projects/${project.slug}`} aria-label={`Explore ${project.title}`}>
+                      <ProjectCover project={project} idPrefix="card" />
+                    </Link>
                     <div className="card-body">
                       <div className="meta-row">
                         <StatusBadge status={project.status} />
@@ -171,6 +181,11 @@ export function Projects({ projects }: { projects: Project[] }) {
           </>
         ) : null}
 
+        {remaining.length > supporting.length && (
+          <button className="btn btn-secondary archive-more" type="button" onClick={() => setExpanded(true)}>
+            Show {remaining.length - supporting.length} more projects <ArrowRight />
+          </button>
+        )}
         {visible.length === 0 ? (
           <div className="vp-empty-results" role="status">
             <strong>No matching projects</strong>

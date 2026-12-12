@@ -147,8 +147,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </div>
             <div className="cs-art">
               <div className="cs-art-window">
-                <div className="cs-art-toolbar"><span className="cs-dots" aria-hidden="true"><i/><i/><i/></span><span>PROJECT PREVIEW</span><span>{project.image ? "REAL SCREENSHOT" : "CONCEPT ILLUSTRATION"}</span></div>
-                <ProjectCover project={project} idPrefix="case-study" priority />
+                <div className="cs-art-toolbar"><span className="cs-dots" aria-hidden="true"><i/><i/><i/></span><span>PROJECT PREVIEW</span><span>{project.image ? (["cats-vs-dogs","insurance-claim-prediction"].includes(slug) ? "NOTEBOOK OUTPUT" : "SCREENSHOT") : "CONCEPT ILLUSTRATION"}</span></div>
+                {project.image ? (
+                  <a href={project.image.src} target="_blank" rel="noopener noreferrer" aria-label="Open full-size preview in a new tab" style={{display:"block",cursor:"zoom-in"}}>
+                    <ProjectCover project={project} idPrefix="case-study" priority />
+                  </a>
+                ) : <ProjectCover project={project} idPrefix="case-study" priority />}
               </div>
             </div>
           </div>
@@ -191,7 +195,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           {project.status === "planned" ? <p className="cs-disclaimer">This project is planned and has not yet been delivered.</p> : null}
           <div className="cs-end-note">
             <span>WANT TO WORK TOGETHER?</span>
-            <h2>Let's build something that matters.</h2>
+            <h2>Have a project in mind?</h2>
             <p>Interested in how this was built or in working on a similar problem?</p>
             <Link className="cs-action cs-action-primary" href="/#contact">Get in touch <ArrowRight /></Link>
           </div>

@@ -20,12 +20,235 @@ export const statusLabels: Record<ProjectStatus, string> = {
  */
 export const projects: Project[] = [
   {
+    slug: "jazan-contractor",
+    title: "Jazan Contractor",
+    summary: "A UAE construction portfolio where clients can explore completed builds, estimate a budget and request a quote.",
+    status: "completed",
+    featured: true,
+    category: "web",
+    problem: "A villa owner and an industrial client need different evidence before they contact a contractor.",
+    solution: "I grouped projects by type and put a cost planner next to the enquiry flow. The public site sends requests to a separate team inbox.",
+    features: [
+      "Project photography and service pages",
+      "Interactive cost estimates",
+      "Enquiry form and private inbox"
+    ],
+    technologies: [
+      "JavaScript",
+      "Cloudflare Workers",
+      "D1"
+    ],
+    visual: "website",
+    image: {
+      src: "/images/jazan.webp",
+      width: 1040,
+      height: 650,
+      alt: "Jazan’s construction site with the projects link and quote request"
+    },
+    demoUrl: "https://jazancontractor.hhdcga.workers.dev"
+  },
+  {
+    slug: "marketbid",
+    title: "MarketBid",
+    summary: "A Lahore marketplace for comparing repair quotes, finding local shops and buying or selling electronics.",
+    status: "completed",
+    featured: true,
+    category: "web",
+    problem: "A low repair price can hide differences in parts and warranty coverage.",
+    solution: "I brought the price, part quality and warranty into a single comparison and built separate flows for customers and repair shops.",
+    features: [
+      "Repair requests and quote comparison",
+      "Shop profiles and job tracking",
+      "Urdu and English layouts"
+    ],
+    technologies: [
+      "Next.js",
+      "TypeScript",
+      "Supabase"
+    ],
+    visual: "website",
+    image: {
+      src: "/images/marketbid.webp",
+      width: 1440,
+      height: 900,
+      alt: "MarketBid repair search and phone marketplace"
+    },
+    demoUrl: "https://marketbid-nine.vercel.app"
+  },
+  {
+    slug: "fooddora",
+    title: "FoodDora",
+    summary: "Restaurant discovery, table bookings and QR ordering for diners in Pakistan, connected to the kitchen and billing desk.",
+    status: "completed",
+    featured: true,
+    category: "web",
+    problem: "Several diners can order separately at one table. The kitchen and cashier still need a consistent view of the order.",
+    solution: "A table QR code opens a guest menu on each phone. Staff see the same service through role-specific views for ordering, preparation and billing.",
+    features: [
+      "Location-based discovery",
+      "QR menus and shared tables",
+      "Kitchen and cashier views"
+    ],
+    technologies: [
+      "React",
+      "FastAPI",
+      "PostgreSQL"
+    ],
+    visual: "website",
+    image: {
+      src: "/images/fooddora.webp",
+      width: 1440,
+      height: 900,
+      alt: "FoodDora’s local restaurant discovery page"
+    },
+    demoUrl: "https://fooddora.app"
+  },
+  {
+    slug: "justclip",
+    title: "JustClip",
+    summary: "A tool for turning live streams into captioned vertical clips that keep the speaker in frame.",
+    status: "completed",
+    featured: false,
+    category: "ai",
+    problem: "A fixed portrait crop can cut the speaker out of a wide livestream.",
+    solution: "I extended the open-source PeakCut project by haziqahmedqasmi with face tracking and a Groq Whisper transcription option.",
+    features: [
+      "Speaker-following vertical crop",
+      "Caption generation",
+      "YouTube, Twitch and Kick inputs"
+    ],
+    technologies: [
+      "Python",
+      "Whisper",
+      "FFmpeg"
+    ],
+    visual: "website",
+    image: {
+      src: "/images/justclip.webp",
+      width: 1440,
+      height: 900,
+      alt: "JustClip landing page with vertical clip previews"
+    },
+    demoUrl: "https://justclip.onrender.com"
+  },
+  {
+    slug: "distributionos",
+    title: "DistributionOS",
+    summary: "A workspace for Pakistani distributors to manage inventory, retailer credit, orders and deliveries.",
+    status: "in-progress",
+    featured: false,
+    category: "web",
+    problem: "Dispatchers, sales staff and owners need different views of the same stock and outstanding balances.",
+    solution: "Company-specific dashboards connect order entry, warehouse movements and field collections. The preview uses the sample company.",
+    features: [
+      "Warehouse stock and purchases",
+      "Retailer balances and collections",
+      "Delivery and sales workflows"
+    ],
+    technologies: [
+      "FastAPI",
+      "React",
+      "PostgreSQL"
+    ],
+    visual: "website",
+    image: {
+      src: "/images/distributionos.webp",
+      width: 1440,
+      height: 900,
+      alt: "DistributionOS owner dashboard with sample company data"
+    }
+  },
+  {
+    slug: "ai-pr-reviewer",
+    title: "AI PR Reviewer",
+    summary: "A pull request reviewer that checks code changes against the acceptance criteria in a linked ticket.",
+    status: "completed",
+    featured: false,
+    category: "ai",
+    problem: "A passing test suite alone cannot tell a reviewer whether the change meets the brief.",
+    solution: "A GitHub webhook connects a diff to its Jira or Azure DevOps ticket. Uncertain checks stop the automatic merge and produce review feedback.",
+    features: [
+      "Ticket lookup",
+      "Diff review against acceptance criteria",
+      "Status checks and feedback"
+    ],
+    technologies: [
+      "Python",
+      "GitHub Webhooks",
+      "Jira"
+    ],
+    visual: "website",
+    image: {
+      src: "/images/ai-pr-reviewer.webp",
+      width: 1360,
+      height: 850,
+      alt: "Review activity and acceptance checks dashboard"
+    },
+    repoUrl: "https://github.com/mkdevelopss/ai-pr-reviewer"
+  },
+  {
+    slug: "repo-analyzer",
+    title: "GitHub Repository Analyzer",
+    summary: "A guided first look at an unfamiliar repository, from its technology stack to the files worth reading first.",
+    status: "completed",
+    featured: false,
+    category: "web",
+    problem: "Getting oriented in a new codebase often means opening many manifests and configuration files.",
+    solution: "The analyzer gathers evidence from the repository and presents the stack, structure and comparisons in a report.",
+    features: [
+      "Stack detection with evidence",
+      "Repository structure report",
+      "Side-by-side comparisons"
+    ],
+    technologies: [
+      "Python",
+      "GitHub API"
+    ],
+    visual: "website",
+    image: {
+      src: "/images/repo-analyzer.webp",
+      width: 1360,
+      height: 850,
+      alt: "Repository Analyzer reporting on the public Requests project"
+    },
+    repoUrl: "https://github.com/mkdevelopss/github-repo-analyzer"
+  },
+  {
+    slug: "brief-to-tickets",
+    title: "Brief to Jira Tickets",
+    summary: "A planning tool that turns a client brief into development tickets and flags open questions.",
+    status: "completed",
+    featured: false,
+    category: "ai",
+    problem: "An incomplete brief can turn guesses into requirements before a developer sees it.",
+    solution: "The tool separates proposed tickets from questions so a team can review the assumptions before creating Jira issues.",
+    features: [
+      "Brief analysis",
+      "Clarification questions",
+      "Ticket previews"
+    ],
+    technologies: [
+      "Python",
+      "Groq",
+      "Jira"
+    ],
+    visual: "website",
+    image: {
+      src: "/images/brief-to-jira.webp",
+      width: 1360,
+      height: 850,
+      alt: "Proposed tickets and clarification questions for a sample brief"
+    },
+    repoUrl: "https://github.com/mkdevelopss/brief-to-jira-tickets"
+  },
+
+  {
     slug: "groq-chatbot",
     title: "Groq Chatbot",
     summary:
       "A full-stack chat app on the Groq API: switch between open models, set your own system prompt and temperature, and keep chat history. FastAPI and SQLite backend, deployed on Render.",
     status: "completed",
-    featured: true,
+    featured: false,
     category: "web",
     problem: "I wanted a chat app I built end to end, instead of only calling an API from a notebook.",
     solution:
@@ -62,7 +285,7 @@ export const projects: Project[] = [
     summary:
       "Research on a fourth way to scale CNNs: connection span, how many earlier blocks each block reads. 51 training runs on CIFAR-10, a pre-registered test, and a paper reporting the honest result.",
     status: "in-progress",
-    featured: true,
+    featured: false,
     category: "experiments",
     context: "Research paper, under senior review",
     problem:
@@ -94,11 +317,12 @@ export const projects: Project[] = [
   },
   {
     slug: "gan-vs-dcgan",
+    image: {src: "/images/gan.webp", width: 1440, height: 900, alt: "Streamlit running the trained DCGAN cat generator"},
     title: "GAN vs DCGAN Cat Faces",
     summary:
       "Two image generators, a plain GAN and a DCGAN, trained from scratch on cat faces from the AFHQ dataset and compared side by side.",
     status: "completed",
-    featured: true,
+    featured: false,
     category: "ai",
     problem: "How much do convolutional layers improve a GAN's images compared with fully connected ones?",
     solution:
@@ -115,6 +339,7 @@ export const projects: Project[] = [
   },
   {
     slug: "cats-vs-dogs",
+    image: {src: "/images/classifier-training.webp", width: 996, height: 622, alt: "Training and validation accuracy and loss from the classifier notebook"},
     title: "Cats vs Dogs Classifier",
     summary:
       "An image classifier using MobileNetV2 transfer learning that also detects pictures that are neither a cat nor a dog, with a web UI.",
@@ -132,24 +357,27 @@ export const projects: Project[] = [
   },
   {
     slug: "support-rag-chatbot",
-    title: "AI Customer Support Chatbot (RAG)",
+    image: {src: "/images/inkwell.webp", width: 1440, height: 900, alt: "Inkwell chat workspace using a sample employee session"},
+    title: "Inkwell · Document Q&A",
+    repoUrl: "https://github.com/mkdevelopss/Rag-bot",
     summary:
-      "A support assistant that answers only from uploaded PDFs and policies, and says clearly when the answer is not in the documents.",
+      "A document assistant that searches a shared company library and streams answers with source citations. The preview uses a demo session.",
     status: "in-progress",
     featured: false,
     category: "ai",
     solution:
-      "PDF text extraction, chunking, embeddings and ChromaDB similarity search feed grounded answers from Gemini, served by FastAPI.",
+      "PDF text extraction, chunking, embeddings and ChromaDB similarity search feed grounded answers from Groq or Gemini, served by FastAPI.",
     features: [
       "Upload PDFs and policies",
       "Answers grounded in retrieved text",
       "States when the answer is not in the documents",
     ],
-    technologies: ["Python", "FastAPI", "LangChain", "ChromaDB", "Sentence Transformers", "Gemini API"],
+    technologies: ["Python", "FastAPI", "React", "ChromaDB", "Sentence Transformers", "Gemini API"],
     visual: "pipeline",
   },
   {
     slug: "insurance-claim-prediction",
+    image: {src: "/images/insurance-claims.webp", width: 868, height: 563, alt: "Notebook chart of claim counts by area cluster"},
     title: "Car Insurance Claim Prediction",
     summary:
       "An end-to-end classification pipeline that predicts insurance claims on a real-world, highly imbalanced dataset.",
@@ -230,6 +458,7 @@ export const projects: Project[] = [
   },
   {
     slug: "portfolio-site",
+    image: { src: "/images/portfolio.webp", width: 1440, height: 900, alt: "My portfolio with Jazan in the interactive project showcase" },
     title: "This Portfolio",
     summary:
       "The site you are on: Next.js and MongoDB, with live GitHub data, a contact form that saves and emails messages, a private admin dashboard and an AI assistant.",
