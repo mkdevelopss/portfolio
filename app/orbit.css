@@ -456,3 +456,17 @@ body:not(:has(.cursor-crew[data-ready])) .study-controls .replay-build {display:
   .study-controls {gap:.34rem;font-size:.6rem}
   .study-controls button {width:35px;height:35px}
 }
+
+/* Show where the selection will snap back during a return edit. */
+.crew-frame[data-reverse][data-tool=frame]:not([data-snap])::before {
+  content:"";position:absolute;pointer-events:none;
+  inset:calc(-1 * var(--guide-y,0px)) calc(-1 * var(--guide-x,0px));
+  border:1px dashed #6cccffa6;border-radius:6px;
+}
+.crew-frame[data-reverse][data-size]::after {
+  content:"↶  " attr(data-size);
+  background:#5148c6;
+}
+.crew-frame[data-reverse][data-tool=write] {
+  border-color:#ab9bffb0;
+}

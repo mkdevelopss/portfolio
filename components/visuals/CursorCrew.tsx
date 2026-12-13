@@ -40,6 +40,8 @@ type Edit = {
   flight: number;
   duration: number;
   reverse: boolean;
+  originY: number;
+  restoreAt?: number;
   opening: boolean;
   text?: ReturnType<typeof textRun>;
 };
@@ -148,10 +150,13 @@ function mount(layer: HTMLDivElement) {
     raf = 0,
     ascending = false,
     lastY = scrollY,
+    turningPoint = scrollY,
+    lastLift = 0,
     swipeTimer = 0,
     browsingUntil = 0;
   const edits = new Map<HTMLElement, Edit>();
   const waiting = new Set<HTMLElement>();
+  const visible = new Set<HTMLElement>();
   const plans = new Map<HTMLElement, Layer>();
   const schedule = () => {
     if (!raf) raf = requestAnimationFrame(draw);
@@ -266,7 +271,7 @@ function mount(layer: HTMLDivElement) {
       (tool === "write"
         ? Math.min(2070, 770 + length * 27)
         : 960 + ((id * 53) % 475));
-    const start = performance.now() + delay;
+    const start = performance.now() + (reverse ? delay * 0.24 : delay);
     if (!reverse && tool !== "frame" && tool !== "guide")
       el.dataset.staged = tool;
     edits.set(el, {
@@ -275,8 +280,9 @@ function mount(layer: HTMLDivElement) {
       box,
       tool,
       start,
-      flight,
-      duration: reverse ? Math.min(duration + 100, 1450) : duration,
+      originY: scrollY,
+      flight: reverse ? 165 + (id % 5) * 16 : flight,
+      duration,
       reverse,
       opening: intro,
       fixed,
@@ -285,12 +291,26 @@ function mount(layer: HTMLDivElement) {
     schedule();
   }
 
+  // Keep the cursor attached to its layer during a lift. Let it retrace the
+  // edit when scrolling settles, even if the last wheel event was a jump.
+  function rewindProgress(edit: Edit, now: number) {
+    const elapsed = now - edit.start - edit.flight;
+    const travel = clamp((edit.originY - scrollY) / (innerHeight * 0.44));
+    const pull = clamp(elapsed / 440 + travel * clamp(elapsed / 195) * 0.55);
+    if (pull < 1 && edit.restoreAt === undefined) return 0.45 * pull;
+    if (edit.restoreAt === undefined) {
+      if (ascending && now - lastLift < 115 && elapsed < 920) return 0.45;
+      edit.restoreAt = now;
+    }
+    return 0.45 + 0.55 * clamp((now - edit.restoreAt) / 620);
+  }
+
   function render(edit: Edit, now: number) {
     const { el, hands, start, flight, duration, reverse, text, tool } = edit;
     const lead = hands[0],
       age = now - start;
     const b = { ...edit.box, y: edit.box.y - (edit.fixed ? 0 : scrollY) };
-    if (!el.isConnected || b.y + b.h < 0 || b.y >= innerHeight) {
+    if (!el.isConnected || b.y + b.h < (edit.fixed ? 0 : 54) || b.y >= innerHeight) {
       release(edit, now);
       return;
     }
@@ -306,7 +326,7 @@ function mount(layer: HTMLDivElement) {
       });
       return;
     }
-    const p = clamp((age - flight) / duration);
+    const p = reverse ? rewindProgress(edit, now) : clamp((age - flight) / duration);
     if (text) {
       if (!el.hasAttribute("data-writing")) {
         delete el.dataset.staged;
@@ -335,7 +355,7 @@ function mount(layer: HTMLDivElement) {
       const rewind = ease(clamp(p / 0.42)) - ease(clamp((p - 0.51) / 0.46));
       const grow = ease(clamp(p / 0.83));
       const s = reverse
-        ? 1 - rewind * (tool === "frame" ? 0.52 : 0.29)
+        ? 1 - rewind * (tool === "frame" ? 0.26 : 0.22)
         : center
           ? 0.14 + 0.86 * grow
           : grow;
@@ -351,6 +371,10 @@ function mount(layer: HTMLDivElement) {
         tool === "frame" ||
         el.matches(".orbit-actions a,.closing-mail,.archive-tools > *");
       outline(lead, area, dimensions);
+      if (reverse && tool === "frame") {
+        lead.frame.style.setProperty("--guide-x", (area.x - b.x) + "px");
+        lead.frame.style.setProperty("--guide-y", (area.y - b.y) + "px");
+      }
       lead.frame.toggleAttribute("data-snap", s > 0.97 && dimensions);
       lead.frame.style.setProperty(
         "--draft",
@@ -358,7 +382,7 @@ function mount(layer: HTMLDivElement) {
       );
       for (let i = 0; i < hands.length; i++) {
         const dest = corner(area, i);
-        hands[i].arrow.toggleAttribute("data-drag", !reverse && p < 0.38);
+        hands[i].arrow.toggleAttribute("data-drag", reverse ? p > 0.51 && p < 0.81 : p < 0.38);
         point(hands[i], dest.x, dest.y);
       }
       if (tool === "fit" || tool === "place") {
@@ -390,30 +414,21 @@ function mount(layer: HTMLDivElement) {
     else if (waiting.size) enter();
   }
 
-  function runOpening(reverse = false) {
+  function runOpening() {
     finish();
-    if (!reverse) {
-      crew.forEach((hand, i) => {
-        const angle = i * 2.39996;
-        const radius = 13 + i * (innerWidth < 650 ? 1.2 : 1.9);
-        point(
-          hand,
-          innerWidth * 0.5 + Math.sin(angle) * radius,
-          innerHeight * 0.47 + Math.cos(angle) * radius,
-        );
-      });
-    }
-    for (const plan of opening) {
+    crew.forEach((hand, i) => {
+      const angle = i * 2.39996;
+      const radius = 13 + i * (innerWidth < 650 ? 1.2 : 1.9);
+      point(
+        hand,
+        innerWidth * 0.5 + Math.sin(angle) * radius,
+        innerHeight * 0.47 + Math.cos(angle) * radius,
+      );
+    });
+    for (const plan of opening)
       document.querySelectorAll<HTMLElement>(plan.selector).forEach((el, i) => {
-        if (
-          reverse &&
-          (el.closest(".site-header,.agent-launch") ||
-            el.matches(".specialties"))
-        )
-          return;
-        assign(el, plan, reverse, true, i);
+        assign(el, plan, false, true, i);
       });
-    }
   }
 
   // One observer for all visible layers. Browser clipping excludes off-screen
@@ -430,12 +445,11 @@ function mount(layer: HTMLDivElement) {
       }
       const r = el.getBoundingClientRect();
       if (r.top >= innerHeight - 6 || r.bottom <= 62) continue;
-      if (ascending && r.top < 55 && r.height < innerHeight * 0.85) continue;
+      // Start as the leading edge clears the sticky header. Waiting for the
+      // whole card used to drop tall previews and partial upward scrolls.
+      if (ascending && r.bottom < 62 + Math.min(60, r.height * 0.45)) continue;
       waiting.delete(el);
-      if (el.matches(".orbit h1")) {
-        if (ascending) runOpening(true);
-        continue;
-      }
+      if (el.closest(".orbit") && !ascending) continue;
       if (el.closest("dialog") || el.contains(document.activeElement)) continue;
       if (el.closest(".preview-track") && performance.now() < browsingUntil)
         continue;
@@ -452,22 +466,26 @@ function mount(layer: HTMLDivElement) {
       if (!enabled) return;
       for (const { target, isIntersecting } of entries) {
         const el = target as HTMLElement;
-        if (isIntersecting) waiting.add(el);
-        else waiting.delete(el);
+        if (isIntersecting) {
+          visible.add(el);
+          waiting.add(el);
+        } else {
+          visible.delete(el);
+          waiting.delete(el);
+        }
       }
       enter();
     },
     { rootMargin: "-54px 0px 0px" },
   );
   function register(root: Element | Document) {
-    for (const plan of sections)
+    for (const plan of root === document ? [...opening, ...sections] : sections)
       root.querySelectorAll<HTMLElement>(plan.selector).forEach((el) => {
-        if (plans.has(el) || el.closest("dialog")) return;
+        if (plans.has(el) || el.closest("dialog,.site-header,.agent-launch,.specialties")) return;
         plans.set(el, plan);
         observer.observe(el);
       });
   }
-  const heading = document.querySelector<HTMLElement>(".orbit h1")!;
   function sync() {
     const play = !motion.matches && study.dataset.playing === "true";
     if (play === enabled) return;
@@ -476,6 +494,7 @@ function mount(layer: HTMLDivElement) {
       finish();
       observer.disconnect();
       waiting.clear();
+      visible.clear();
       plans.clear();
       cancelAnimationFrame(raf);
       raf = 0;
@@ -492,24 +511,43 @@ function mount(layer: HTMLDivElement) {
     if (!opened && scrollY < 50 && (!location.hash || location.hash === "#top"))
       runOpening();
     opened = true;
-    plans.set(heading, opening[0]);
-    observer.observe(heading);
+    lastY = turningPoint = scrollY;
+    ascending = false;
     register(document);
   }
   function replay() {
     if (!enabled) return;
     window.scrollTo({ top: 0, behavior: "instant" });
     ascending = false;
-    lastY = 0;
+    lastY = turningPoint = 0;
     runOpening();
   }
   function scroll() {
     if (!enabled) return;
-    const delta = scrollY - lastY;
-    if (delta) ascending = delta < 0;
-    lastY = scrollY;
-    if (Math.abs(delta) > innerHeight * 0.6) finish();
+    const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
+    const delta = y - lastY;
+    if (!delta) return;
+    lastY = y;
     const now = performance.now();
+    if (delta < 0) lastLift = now;
+    const jump = Math.abs(delta) > innerHeight * 0.6;
+    const turn = ascending ? y - turningPoint > 26 : turningPoint - y > 22 || y === 0;
+    if (turn) {
+      ascending = !ascending;
+      turningPoint = y;
+    }
+    turningPoint = ascending ? Math.min(turningPoint, y) : Math.max(turningPoint, y);
+    if (jump || (turn && ascending)) {
+      finish();
+      // The observer only reports boundary crossings. On a mid-section
+      // reversal, recruit editors for the already visible layers as well.
+      if (ascending) {
+        for (const el of visible) {
+          const r = el.getBoundingClientRect();
+          if (r.top < innerHeight * 0.78 && r.bottom > 62) waiting.add(el);
+        }
+      }
+    }
     for (const edit of edits.values()) {
       if (edit.opening && !edit.reverse && scrollY > innerHeight * 0.23)
         release(edit, now);
@@ -573,6 +611,7 @@ function mount(layer: HTMLDivElement) {
       if (!el.isConnected) {
         plans.delete(el);
         observer.unobserve(el);
+        visible.delete(el);
         waiting.delete(el);
       }
     register(archive);
