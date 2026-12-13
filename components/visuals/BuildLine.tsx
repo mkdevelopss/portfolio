@@ -36,12 +36,13 @@ export function BuildLine() {
       }
       timer = window.setTimeout(tick, wait);
     }
+    let visible = true;
     function sync() {
       clearTimeout(timer);
       if (
         study.getAttribute("data-playing") !== "true" ||
         motion.matches ||
-        document.hidden
+        !visible || document.hidden
       ) {
         value = phrases[index] + ".";
         deleting = true;
@@ -65,12 +66,19 @@ export function BuildLine() {
       attributes: true,
       attributeFilter: ["data-playing"],
     });
+    const inView = new IntersectionObserver(([entry]) => {
+      if (visible === entry.isIntersecting) return;
+      visible = entry.isIntersecting;
+      sync();
+    });
+    inView.observe(document.querySelector(".specialties")!);
     document.addEventListener("visibilitychange", sync);
     motion.addEventListener("change", sync);
     sync();
     return () => {
       clearTimeout(timer);
       observer.disconnect();
+      inView.disconnect();
       replay?.removeEventListener("click", restart);
       document.removeEventListener("visibilitychange", sync);
       motion.removeEventListener("change", sync);

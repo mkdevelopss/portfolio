@@ -7,7 +7,7 @@ export function draw(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingCon
   let seed = 100;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   ctx.fillStyle = "#b6baff";
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < (ctx.canvas.width < 500 ? 450 : 1500); i++) {
     const a = random()*tau + time*.018;
     const r = 100 + random()*295;
     const size = random()**5*2.7 + .55;
@@ -20,8 +20,8 @@ export function draw(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingCon
   const compact = ctx.canvas.width < 800;
   const ry = yaw + .45*sin(time*.4);
   const cy=cos(ry), sy=sin(ry);
-  const count = compact ? 112 : 160;
-  const threads = compact ? 108 : 160;
+  const count = ctx.canvas.width < 500 ? 72 : compact ? 112 : 160;
+  const threads = ctx.canvas.width < 500 ? 62 : compact ? 108 : 160;
   const step = tau / count;
   const roll = -.55 + .14*sin(time*.37);
   const ct = cos(roll), st = sin(roll);

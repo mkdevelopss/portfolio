@@ -144,7 +144,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                     </span>
                   </div>
                   <h3>
-                    <Link href={`/projects/${project.slug}`}>
+                    <Link prefetch={false} href={`/projects/${project.slug}`}>
                       {project.title}
                     </Link>
                   </h3>
@@ -154,7 +154,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                       Quick view
                       <span className="sr-only"> for {project.title}</span>
                     </button>
-                    <Link href={`/projects/${project.slug}`}>
+                    <Link prefetch={false} href={`/projects/${project.slug}`}>
                       Case study <ArrowRight />
                     </Link>
                     {isHttpUrl(project.demoUrl) && (

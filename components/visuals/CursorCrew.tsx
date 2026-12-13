@@ -60,13 +60,13 @@ function glide(c: Cursor, from: Point, to: Point, amount: number) {
     dy = to.y - from.y;
   point(c, from.x + t * dx - arc * dy, from.y + t * dy + arc * dx);
 }
-function outline(c: Cursor, b: Rect, dimensions: boolean) {
+function outline(c: Cursor, b: Rect, dimensions: boolean, height: number) {
   const f = c.frame;
-  f.hidden = false;
+  if (f.hidden) f.hidden = false;
   move(f, b.x, b.y);
   f.style.width = b.w + "px";
   f.style.height = b.h + "px";
-  if (dimensions && b.w > 72 && b.h > 20 && b.y + b.h < innerHeight - 20)
+  if (dimensions && b.w > 72 && b.h > 20 && b.y + b.h < height - 20)
     f.dataset.size = Math.round(b.w) + " × " + Math.round(b.h);
   else delete f.dataset.size;
 }
@@ -119,6 +119,11 @@ function measure(el: HTMLElement, tool: Tool) {
 }
 
 function mount(layer: HTMLDivElement) {
+  const compact = matchMedia("(pointer: coarse), (max-width: 800px)").matches;
+  // Read geometry once before moving any cursors. Reading scrollY after
+  // resizing another selection forces synchronous layout in Chromium.
+  let viewY = scrollY, viewH = innerHeight, viewW = innerWidth;
+  let lastDraw = 0, lastScroll = 0, settleTimer = 0, coasting = false;
   const study = document.querySelector<HTMLElement>(".sculpture")!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const ink =
@@ -172,19 +177,19 @@ function mount(layer: HTMLDivElement) {
     // Rest near the last edit. Avoid a second sweep across the page.
     // A few collaborators stay in the gutters between jobs.
     const parked = c.id % 6 === 0;
-    const side = c.point.x > innerWidth * 0.5 ? 1 : -1;
-    const gutter = Math.max(5, Math.min(48, (innerWidth - 1270) / 4));
-    const x = side > 0 ? innerWidth - 16 : 4;
+    const side = c.point.x > viewW * 0.5 ? 1 : -1;
+    const gutter = Math.max(5, Math.min(48, (viewW - 1270) / 4));
+    const x = side > 0 ? viewW - 16 : 4;
     const y = Math.min(
-      innerHeight - 48,
+      viewH - 48,
       Math.max(75, c.point.y + ((c.id % 7) - 3) * 15),
     );
     c.rest = {
       from: c.point,
       to: parked
         ? {
-            x: side > 0 ? innerWidth - gutter - 12 : gutter,
-            y: innerHeight * (0.17 + c.id * 0.022),
+            x: side > 0 ? viewW - gutter - 12 : gutter,
+            y: viewH * (0.17 + c.id * 0.022),
           }
         : { x: c.point.x + (x - c.point.x) * 0.38, y },
       start: now + 135 + (c.id % 5) * 44,
@@ -206,7 +211,7 @@ function mount(layer: HTMLDivElement) {
     const now = performance.now();
     for (const edit of edits.values())
       if (!scope || scope.contains(edit.el)) release(edit, now);
-    if (enabled) schedule();
+    if (enabled && !coasting) schedule();
   }
   function assign(
     el: HTMLElement,
@@ -216,6 +221,8 @@ function mount(layer: HTMLDivElement) {
     order = 0,
   ) {
     if (edits.has(el) || !el.isConnected) return;
+    const free = crew.filter((c) => !c.active);
+    if (!free.length || (compact && !intro && crew.length - free.length >= 7)) return;
     let { tool } = plan;
     const r = measure(el, tool);
     const fixed = !!el.closest(".site-header,.agent-launch");
@@ -223,18 +230,17 @@ function mount(layer: HTMLDivElement) {
       !r.width ||
       !r.height ||
       r.bottom <= 0 ||
-      r.top >= innerHeight ||
-      r.left >= innerWidth ||
+      r.top >= viewH ||
+      r.left >= viewW ||
       r.right <= 0
     )
       return;
-    const free = crew.filter((c) => !c.active);
-    if (!free.length) return;
+
     const text = tool === "write" && ink ? textRun(el, ink, r) : undefined;
     if (tool === "write" && !text) tool = "place";
     const box = {
       x: r.left,
-      y: r.top + (fixed ? 0 : scrollY),
+      y: r.top + (fixed ? 0 : viewY),
       w: r.width,
       h: r.height,
     };
@@ -280,7 +286,7 @@ function mount(layer: HTMLDivElement) {
       box,
       tool,
       start,
-      originY: scrollY,
+      originY: viewY,
       flight: reverse ? 165 + (id % 5) * 16 : flight,
       duration,
       reverse,
@@ -295,7 +301,7 @@ function mount(layer: HTMLDivElement) {
   // edit when scrolling settles, even if the last wheel event was a jump.
   function rewindProgress(edit: Edit, now: number) {
     const elapsed = now - edit.start - edit.flight;
-    const travel = clamp((edit.originY - scrollY) / (innerHeight * 0.44));
+    const travel = clamp((edit.originY - viewY) / (viewH * 0.44));
     const pull = clamp(elapsed / 440 + travel * clamp(elapsed / 195) * 0.55);
     if (pull < 1 && edit.restoreAt === undefined) return 0.45 * pull;
     if (edit.restoreAt === undefined) {
@@ -309,8 +315,8 @@ function mount(layer: HTMLDivElement) {
     const { el, hands, start, flight, duration, reverse, text, tool } = edit;
     const lead = hands[0],
       age = now - start;
-    const b = { ...edit.box, y: edit.box.y - (edit.fixed ? 0 : scrollY) };
-    if (!el.isConnected || b.y + b.h < (edit.fixed ? 0 : 54) || b.y >= innerHeight) {
+    const b = { ...edit.box, y: edit.box.y - (edit.fixed ? 0 : viewY) };
+    if (!el.isConnected || b.y + b.h < (edit.fixed ? 0 : 54) || b.y >= viewH) {
       release(edit, now);
       return;
     }
@@ -339,7 +345,7 @@ function mount(layer: HTMLDivElement) {
       }
       const x = b.x + tip.x,
         y = b.y + tip.y;
-      lead.caret.hidden = false;
+      if (lead.caret.hidden) lead.caret.hidden = false;
       lead.caret.style.height = tip.h * 0.81 + "px";
       lead.caret.style.background = lead.color;
       lead.caret.toggleAttribute(
@@ -348,7 +354,7 @@ function mount(layer: HTMLDivElement) {
       );
       move(lead.caret, x, y + tip.h * 0.09);
       point(lead, x + 3, y + tip.h * 0.88);
-      outline(lead, { x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4 }, false);
+      outline(lead, { x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4 }, false, viewH);
     } else {
       // On the way back, take the layer down to its construction lines,
       // then pull its handles back to the final measured size.
@@ -370,13 +376,13 @@ function mount(layer: HTMLDivElement) {
         tool === "fit" ||
         tool === "frame" ||
         el.matches(".orbit-actions a,.closing-mail,.archive-tools > *");
-      outline(lead, area, dimensions);
-      if (reverse && tool === "frame") {
+      outline(lead, area, dimensions && (!compact || s > .97), viewH);
+      if (!compact && reverse && tool === "frame") {
         lead.frame.style.setProperty("--guide-x", (area.x - b.x) + "px");
         lead.frame.style.setProperty("--guide-y", (area.y - b.y) + "px");
       }
       lead.frame.toggleAttribute("data-snap", s > 0.97 && dimensions);
-      lead.frame.style.setProperty(
+      if (!compact) lead.frame.style.setProperty(
         "--draft",
         String(reverse ? rewind : 1 - grow),
       );
@@ -398,6 +404,10 @@ function mount(layer: HTMLDivElement) {
 
   function draw(now: number) {
     raf = 0;
+    if (compact && now - lastDraw < 31) { schedule(); return; }
+    lastDraw = now;
+    viewY = scrollY;
+    viewH = innerHeight;
     for (const edit of edits.values()) render(edit, now);
     let resting = false;
     for (const hand of crew) {
@@ -434,7 +444,7 @@ function mount(layer: HTMLDivElement) {
   // One observer for all visible layers. Browser clipping excludes off-screen
   // carousel slides. A real viewport exit re-arms a layer for the return trip.
   function enter() {
-    if (!enabled || !waiting.size) return;
+    if (!enabled || coasting || !waiting.size) return;
     if ([...edits.values()].some((e) => e.opening && !e.reverse)) return;
     let order = 0;
     for (const el of waiting) {
@@ -527,8 +537,30 @@ function mount(layer: HTMLDivElement) {
     const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
     const delta = y - lastY;
     if (!delta) return;
-    lastY = y;
+    lastY = viewY = y;
     const now = performance.now();
+    if (compact) {
+      // During a fling keep content readable. The observer retains only
+      // the targets that are still on screen when the gesture settles.
+      const speed = Math.abs(delta) / Math.max(12, Math.min(65, now - lastScroll));
+      lastScroll = now;
+      if (!coasting && speed > .58) {
+        coasting = true;
+        finish();
+        for (const hand of crew) {
+          if (!hand.rest) continue;
+          hand.rest = undefined;
+          hand.arrow.dataset.idle = "";
+        }
+      }
+      if (coasting) {
+        clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(() => {
+          coasting = false;
+          enter();
+        }, 120);
+      }
+    }
     if (delta < 0) lastLift = now;
     const jump = Math.abs(delta) > innerHeight * 0.6;
     const turn = ascending ? y - turningPoint > 26 : turningPoint - y > 22 || y === 0;
@@ -543,6 +575,7 @@ function mount(layer: HTMLDivElement) {
       // reversal, recruit editors for the already visible layers as well.
       if (ascending) {
         for (const el of visible) {
+          if (coasting) { waiting.add(el); continue; }
           const r = el.getBoundingClientRect();
           if (r.top < innerHeight * 0.78 && r.bottom > 62) waiting.add(el);
         }
@@ -624,6 +657,8 @@ function mount(layer: HTMLDivElement) {
   });
   let width = innerWidth;
   function resize() {
+    viewH = innerHeight;
+    viewW = innerWidth;
     if (width !== innerWidth || width > 800) finish();
     width = innerWidth;
   }
@@ -641,6 +676,7 @@ function mount(layer: HTMLDivElement) {
     finish();
     cancelAnimationFrame(raf);
     clearTimeout(swipeTimer);
+    clearTimeout(settleTimer);
     observer.disconnect();
     monitor.disconnect();
     replacement.disconnect();

@@ -85,7 +85,7 @@ export function Showcase({ projects }: { projects: Project[] }) {
           </a>
         </div>
         <div className="reel-caption" aria-live={auto?"off":"polite"}>
-          <div><Link href={`/projects/${project.slug}`}>{project.title}</Link>
+          <div><Link prefetch={false} href={`/projects/${project.slug}`}>{project.title}</Link>
             <p>{project.technologies.slice(0,3).join(" · ")}</p></div>
           <a className="talk" href={project.demoUrl} target="_blank" rel="noopener noreferrer">Visit site <ArrowUpRight/></a>
         </div>

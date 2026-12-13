@@ -20,6 +20,10 @@ export function Sculpture() {
     const ctx = el.getContext("2d");
     if (!ctx) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const compact = matchMedia("(pointer: coarse), (max-width: 800px)").matches;
+    let scrollingUntil = 0;
+    const onScroll = () => { scrollingUntil = performance.now() + 145; };
+    if (compact) window.addEventListener("scroll", onScroll, { passive: true });
     const reset = () => setPlaying(!motion.matches);
     motion.addEventListener("change", reset);
     reset();
@@ -33,7 +37,7 @@ export function Sculpture() {
       redraw = false;
       if (worker) {
         busy = true;
-        worker.postMessage({ side, mode, time: elapsed.current, tilt: tilt.current, yaw: yaw.current });
+        worker.postMessage({ side, compact, mode, time: elapsed.current, tilt: tilt.current, yaw: yaw.current });
       } else {
         ctx.setTransform(side/800,0,0,side/800,side/2,side/2);
         ctx.globalCompositeOperation = "lighter";
@@ -52,7 +56,7 @@ export function Sculpture() {
         worker = new Worker(new URL("./sculpture.worker.ts", import.meta.url));
         worker.onerror = fallback;
         worker.onmessage = ({ data: {image:data,renderer} }: MessageEvent<{image:ImageBitmap;renderer:string}>) => {
-          el.dataset.renderer = renderer;
+          if (el.dataset.renderer !== renderer) el.dataset.renderer = renderer;
           busy = false;
           ctx.resetTransform();
           ctx.globalCompositeOperation = "copy";
@@ -63,7 +67,7 @@ export function Sculpture() {
       } catch { fallback(); }
     }
     const resize = new ResizeObserver(() => {
-      const next = Math.min(1150, Math.round(el.clientWidth * Math.min(1.8, Math.max(1.4, devicePixelRatio))));
+      const next = compact ? Math.min(446, Math.round(el.clientWidth * 1.3)) : Math.min(1150, Math.round(el.clientWidth * Math.min(1.8, Math.max(1.4, devicePixelRatio))));
       if (side === next) return;
       side = next;
       if (el.width !== side || el.height !== side) el.width = el.height = side;
@@ -71,7 +75,7 @@ export function Sculpture() {
     });
     resize.observe(el);
     function tick(now: number) {
-      if (!busy && now-last >= (worker ? 32 : 49)) {
+      if (!busy && now >= scrollingUntil && now-last >= (compact ? (worker ? 48 : 82) : worker ? 32 : 49)) {
         elapsed.current += Math.min(100, now-last)/1000;
         last = now;
 
@@ -128,6 +132,7 @@ export function Sculpture() {
     el.addEventListener("keydown",key);
     return () => {
       controls.current = null;
+      window.removeEventListener("scroll", onScroll);
       worker?.terminate();
       document.removeEventListener("visibilitychange",sync);
       el.removeEventListener("pointerdown",start);

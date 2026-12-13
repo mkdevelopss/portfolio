@@ -64,8 +64,8 @@ void main(){
   color=vec4(light*clamp(.85+point.z*.4,.48,1.2),1.);
 }`;
 
-export function createScene(canvas: OffscreenCanvas) {
-  const gl = canvas.getContext("webgl2", {alpha:true,antialias:true,depth:true});
+export function createScene(canvas: OffscreenCanvas, compact = false) {
+  const gl = canvas.getContext("webgl2", {alpha:true,antialias:!compact,depth:true});
   if (!gl) return null;
   const program=gl.createProgram()!;
   for (const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]] as const) {
@@ -80,7 +80,7 @@ export function createScene(canvas: OffscreenCanvas) {
   if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error("WebGL link failed");
   gl.useProgram(program);
   const points=[], indices=[];
-  const rows=192, cols=64;
+  const rows=compact ? 104 : 192, cols=compact ? 36 : 64;
   for (let i=0;i<=rows;i++) for(let j=0;j<=cols;j++) {
     points.push(i*2*Math.PI/rows,j*2*Math.PI/cols);
     if(i<rows && j<cols) {
