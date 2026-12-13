@@ -37,3 +37,15 @@
   .cinema-chapters button {font-size:13px;gap:6px;padding:7px;min-height:44px}
   .cinema-chapters span {font-size:10px}
 }
+.cinema footer a {display:inline-block;margin:0 22px 8px 0}
+.cinema-list {max-width:1190px;margin:60px auto 0;border-top:1px solid #ffffff25;padding-top:32px}
+.cinema-list h2 {font:700 34px var(--f-display);letter-spacing:-.04em;margin-bottom:22px}
+.cinema-list div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:8px}
+.cinema-list a {display:flex;align-items:center;gap:16px;background:#ffffff07;padding:16px;border-radius:10px;text-decoration:none}
+.cinema-list a:hover {background:#ff9c6117}
+.cinema-list span,.cinema-list time {font:500 12px var(--f-mono);color:#c2b2f7}
+.cinema-list time {margin-left:auto;color:#ffc098}
+@media(max-width:480px) {
+  .cinema-chapters button {word-break:normal;overflow-wrap:anywhere}
+  .cinema-chapters button:nth-child(odd):last-child {grid-column:span 2}
+}

@@ -1,10 +1,10 @@
 .spotlight {
-  background:radial-gradient(ellipse 45% 150% at 12% 110%,#81312e99,transparent),linear-gradient(115deg,#261426,#141225 70%,#261f44);
+  background:radial-gradient(ellipse 45% 150% at 12% 110%,#15696377,transparent),linear-gradient(115deg,#0a2029,#141225 70%,#261f44);
   border:1px solid #ffffff25; border-radius:26px; display:flex; align-items:center; gap:clamp(26px,4vw,74px);
   color:#fff9f5; text-decoration:none; padding:22px clamp(24px,4vw,70px);margin-top:32px;
 }
 .spotlight img {width:97px;height:auto;transform:rotate(-6deg);border:1px solid #ffffff33;border-radius:11px;box-shadow:0 9px 26px #08030a80}
-.spotlight small {font:600 12px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:#ffb38c}
+.spotlight small {font:600 12px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:#85f4d1}
 .spotlight h2 {font:700 clamp(30px,3.6vw,54px)/1.06 var(--f-display);letter-spacing:-.05em;margin:9px 0}
 .spotlight p {color:#d5cede;margin:0;font-size:1rem}
 .spotlight strong {margin-left:auto;background:#fff5ee;padding:14px 22px;white-space:nowrap;color:#211325;border-radius:99px}

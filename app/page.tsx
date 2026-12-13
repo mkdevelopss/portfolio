@@ -56,7 +56,7 @@ export default async function Home() {
         <Hero resumeHref={resumeHref} hasLiveSites={liveProjects.length > 0} />
         <div className="portfolio-work">
           {liveProjects.length > 0 && <Showcase projects={liveProjects} />}
-          {projects.some(p => p.slug === "fooddora") && <FilmSpotlight />}
+          {projects.some(p => p.slug === "distributionos") && <FilmSpotlight />}
           <Projects projects={projects} />
           <Stats
             projectCount={projects.length}

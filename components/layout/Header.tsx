@@ -30,6 +30,7 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
       .filter((el): el is HTMLElement => el !== null);
     let observer: IntersectionObserver;
     let resizeFrame = 0;
+    let resizeTimer = 0;
     function observeSections() {
       observer?.disconnect();
       // Percentage root margins resolve against width, so use viewport-height pixels.
@@ -47,13 +48,19 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
     }
     function onResize() {
       window.cancelAnimationFrame(resizeFrame);
-      resizeFrame = window.requestAnimationFrame(observeSections);
+      // Android Chrome resizes the viewport repeatedly while its toolbar
+      // moves. Keep the current observer until the toolbar settles.
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeFrame = window.requestAnimationFrame(observeSections);
+      }, 140);
     }
     observeSections();
     window.addEventListener("resize", onResize);
     return () => {
       observer.disconnect();
       window.cancelAnimationFrame(resizeFrame);
+      window.clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
     };
   }, [idKey]);

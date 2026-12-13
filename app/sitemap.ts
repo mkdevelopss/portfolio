@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/utils";
+import { tours, film } from "@/data/tours";
 import { getSettings } from "@/lib/store";
 import { applyProjectOverrides } from "@/lib/content";
 
@@ -12,6 +13,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: siteUrl + "/recruiter", changeFrequency: "monthly", priority: .85 },
     { url: siteUrl + "/cinema", changeFrequency: "monthly", priority: .8 },
     { url: siteUrl + "/os", changeFrequency: "monthly", priority: .8 },
+    ...projects.filter(p => tours[p.slug] && tours[p.slug].id !== "fooddora").map(p => ({
+      url: siteUrl + film(tours[p.slug].id).href,
+      changeFrequency: "monthly" as const,
+      priority: .75,
+    })),
     ...projects.map((project) => ({
       url: siteUrl + "/projects/" + project.slug,
       changeFrequency: "monthly" as const,

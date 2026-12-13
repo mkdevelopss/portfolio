@@ -193,6 +193,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
              <div><p>{tour.prompt}</p>
               <ol aria-label="System flow">{tour.steps.map((step,i)=><li key={step}><span>0{i+1}</span>{step}</li>)}</ol>
               <small>{film(tour.id).note}</small>
+              <p><Link prefetch={false} href={film(tour.id).href}>Watch by chapter · {film(tour.id).duration} →</Link></p>
              </div>
             </div>
            </section>}

@@ -134,8 +134,8 @@ function mount(layer: HTMLDivElement) {
   const crew: Cursor[] = Array.from(layer.children, (node, id) => {
     const angle = id * 2.39996;
     const initial = {
-      x: innerWidth * 0.5 + Math.sin(angle) * (18 + id),
-      y: innerHeight * 0.48 + Math.cos(angle) * (18 + id),
+      x: viewW * 0.5 + Math.sin(angle) * (18 + id),
+      y: viewH * 0.48 + Math.cos(angle) * (18 + id),
     };
     const arrow = node.querySelector<SVGSVGElement>(".crew-pointer")!;
     move(arrow, initial.x, initial.y);
@@ -219,6 +219,7 @@ function mount(layer: HTMLDivElement) {
     reverse: boolean,
     intro = false,
     order = 0,
+    batch?: Array<() => void>,
   ) {
     if (edits.has(el) || !el.isConnected) return;
     const free = crew.filter((c) => !c.active);
@@ -244,7 +245,8 @@ function mount(layer: HTMLDivElement) {
       w: r.width,
       h: r.height,
     };
-    const count = Math.min(plan.handles, free.length);
+    const available = compact && !intro ? 7 - (crew.length - free.length) : free.length;
+    const count = Math.min(plan.handles, available);
     const hands: Cursor[] = [];
     for (let i = 0; i < count; i++) {
       const goal = corner({ ...box, y: r.top }, i);
@@ -257,15 +259,6 @@ function mount(layer: HTMLDivElement) {
       c.active = true;
       c.rest = undefined;
       c.from = c.point;
-      delete c.arrow.dataset.parked;
-      delete c.arrow.dataset.rest;
-      delete c.arrow.dataset.idle;
-      c.arrow.dataset.job = tool;
-      c.arrow.toggleAttribute("data-reverse", reverse);
-      delete c.frame.dataset.snap;
-      c.frame.dataset.tool = tool;
-      c.frame.toggleAttribute("data-reverse", reverse);
-      c.frame.style.setProperty("--hand", c.color);
       hands.push(c);
     }
     const id = hands[0].id;
@@ -278,8 +271,24 @@ function mount(layer: HTMLDivElement) {
         ? Math.min(2070, 770 + length * 27)
         : 960 + ((id * 53) % 475));
     const start = performance.now() + (reverse ? delay * 0.24 : delay);
-    if (!reverse && tool !== "frame" && tool !== "guide")
-      el.dataset.staged = tool;
+    // Complete all text and layout measurements before changing the DOM.
+    const stage = () => {
+      for (const c of hands) {
+        delete c.arrow.dataset.parked;
+        delete c.arrow.dataset.rest;
+        delete c.arrow.dataset.idle;
+        c.arrow.dataset.job = tool;
+        c.arrow.toggleAttribute("data-reverse", reverse);
+        delete c.frame.dataset.snap;
+        c.frame.dataset.tool = tool;
+        c.frame.toggleAttribute("data-reverse", reverse);
+        c.frame.style.setProperty("--hand", c.color);
+      }
+      if (!reverse && tool !== "frame" && tool !== "guide")
+        el.dataset.staged = tool;
+    };
+    if (batch) batch.push(stage);
+    else stage();
     edits.set(el, {
       el,
       hands,
@@ -414,7 +423,7 @@ function mount(layer: HTMLDivElement) {
       if (!hand.rest) continue;
       const { from, to, start } = hand.rest;
       const t = (now - start) / 690;
-      glide(hand, from, to, t);
+      if (t >= 0) glide(hand, from, to, t);
       if (t >= 1) {
         hand.rest = undefined;
         hand.arrow.dataset.idle = "";
@@ -426,19 +435,22 @@ function mount(layer: HTMLDivElement) {
 
   function runOpening() {
     finish();
+    viewY = scrollY;
+    const batch: Array<() => void> = [];
     crew.forEach((hand, i) => {
       const angle = i * 2.39996;
-      const radius = 13 + i * (innerWidth < 650 ? 1.2 : 1.9);
+      const radius = 13 + i * (viewW < 650 ? 1.2 : 1.9);
       point(
         hand,
-        innerWidth * 0.5 + Math.sin(angle) * radius,
-        innerHeight * 0.47 + Math.cos(angle) * radius,
+        viewW * 0.5 + Math.sin(angle) * radius,
+        viewH * 0.47 + Math.cos(angle) * radius,
       );
     });
     for (const plan of opening)
       document.querySelectorAll<HTMLElement>(plan.selector).forEach((el, i) => {
-        assign(el, plan, false, true, i);
+        assign(el, plan, false, true, i, batch);
       });
+    for (const stage of batch) stage();
   }
 
   // One observer for all visible layers. Browser clipping excludes off-screen
@@ -446,6 +458,7 @@ function mount(layer: HTMLDivElement) {
   function enter() {
     if (!enabled || coasting || !waiting.size) return;
     if ([...edits.values()].some((e) => e.opening && !e.reverse)) return;
+    const batch: Array<() => void> = [];
     let order = 0;
     for (const el of waiting) {
       const plan = plans.get(el);
@@ -468,8 +481,9 @@ function mount(layer: HTMLDivElement) {
         document.activeElement?.closest(".filters,.archive-tools")
       )
         continue;
-      assign(el, plan, ascending, false, order++);
+      assign(el, plan, ascending, false, order++, batch);
     }
+    for (const stage of batch) stage();
   }
   const observer = new IntersectionObserver(
     (entries) => {
@@ -582,7 +596,7 @@ function mount(layer: HTMLDivElement) {
       }
     }
     for (const edit of edits.values()) {
-      if (edit.opening && !edit.reverse && scrollY > innerHeight * 0.23)
+      if (edit.opening && !edit.reverse && viewY > viewH * 0.23)
         release(edit, now);
     }
     enter();
