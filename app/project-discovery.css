@@ -29,3 +29,7 @@
  .vp-main .card .row-actions .vp-case-link {font-size:.7rem;min-height:2rem;}
  .vp-main .card .row-actions .btn {font-size:.7rem;}
 }
+.repo-activity{margin:0 0 20px;overflow-wrap:anywhere;color:var(--ink);border-bottom:1px solid var(--line)}
+.repo-activity summary{cursor:pointer;padding:12px 0;font-weight:600}
+.repo-activity li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;border-left:2px solid var(--accent);padding:10px 18px;line-height:1.5}
+.repo-activity time{font:500 .8rem var(--f-mono)}

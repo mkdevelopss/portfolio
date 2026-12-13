@@ -1,3 +1,4 @@
+import RoleMatch from "./RoleMatch";
 import Shortlist from "./Shortlist";
 import Link from "next/link";
 import {experience} from "@/data/experience";
@@ -19,6 +20,7 @@ export default async function Recruiter(){
  <section><h2>Experience &amp; education</h2>
  {experience.map(e=><div key={e.organization}><b>{e.role} · {e.organization}</b><small>{e.dates}</small><p>{e.description}</p></div>)}
  {profile.education.map(e=><div key={e.institution}><b>{e.degree} {e.field} · {e.institution}</b><small>{e.dates}</small></div>)}</section>
+ <RoleMatch projects={projects.filter(p=>p.status!=="planned").map(({slug,title,technologies})=>({slug,title,technologies}))}/>
  <Shortlist projects={projects.map(({slug,title,technologies,summary})=>({slug,title,technologies,summary}))}/>
  <Link href="/os">Open interactive portfolio ↗</Link> ·
  <Link href="/#assistant">Ask about a skill or project</Link>

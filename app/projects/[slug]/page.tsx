@@ -1,3 +1,4 @@
+import {Flow} from "@/components/experience/Flow";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -105,6 +106,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const next = all[(index + 1) % all.length];
   const tour=tours[slug];
   const sections = [
+    tour && ["flow","How it works"],
     tour && ["walkthrough","Product walkthrough"],
     project.problem && ["challenge", "The challenge"],
     project.motivation && ["motivation", "Why this matters"],
@@ -186,6 +188,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </aside>
         <article className="cs-article">
           <p className="cs-article-eyebrow">INSIDE THE PROJECT</p>
+          {tour && <Flow key={tour.id} id={tour.id}/>}
           {tour && <section className="cs-section" id="walkthrough">
             <h2>Product walkthrough</h2>
             <div className="tour-split">

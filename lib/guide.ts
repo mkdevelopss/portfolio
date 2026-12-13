@@ -45,6 +45,12 @@ export function guide(q:string,projects:Project[],context:Chunk[],history:string
  const result=(reply:string,links:{label:string;href:string}[])=>({reply,links,sources:links.map(l=>l.label),mode:"local"});
  const link=(p:Project)=>({label:p.title,href:"/projects/"+p.slug});
  const live=projects.filter(p=>p.demoUrl);
+ if (/pilot|commercial trial|onboard my|project proposal|pricing plan/.test(question)) {
+  return result("Start with one table, one route or one approved document set. Choose a test period and define a stop condition before connecting live systems.",[{label:"Build a pilot brief",href:"/pilot"}]);
+ }
+ if (/job description|interview|hiring criteria|match (a |my )?role/.test(question)) {
+  return result("Use the recruiter view to compare the required technologies with Muzammil’s projects. You can also ask me about his internship, education or a specific project.",[{label:"Match a role",href:"/recruiter"}]);
+ }
  const actions = (p:Project) => [
    link(p),
    ...(p.demoUrl ? [{label:"Visit "+p.title,href:p.demoUrl}] : []),

@@ -32,6 +32,8 @@ const monthYear = new Intl.DateTimeFormat("en-GB", { month: "short", year: "nume
 
 export function GitHubRepos({ projects, repos, profileUrl, username, source }: GitHubReposProps) {
   if (repos.length === 0) return null;
+  const recent=source==="live"?repos.filter(r=>r.pushedAt && Number.isFinite(Date.parse(r.pushedAt)))
+    .sort((a,b)=>Date.parse(b.pushedAt!)-Date.parse(a.pushedAt!)).slice(0,4):[];
   const covers = new Map(projects.flatMap(p =>
     p.repoUrl && p.image ? [[p.repoUrl.toLowerCase(), p.image] as const] : []
   ));
@@ -60,6 +62,10 @@ export function GitHubRepos({ projects, repos, profileUrl, username, source }: G
             </a>
           </div>
         </div>
+        {!!recent.length && <details className="repo-activity">
+          <summary>Latest public pushes · {recent[0].name}</summary>
+          <ol>{recent.map(r=><li key={r.name}><time dateTime={r.pushedAt!}>{r.pushedAt!.slice(0,10)}</time><a href={r.url}>{r.name} ↗</a></li>)}</ol>
+        </details>}
         <PreviewRow name="repositories" count={repos.length}>
             {repos.map((repo) => {
               const cover = covers.get(repo.url.toLowerCase());

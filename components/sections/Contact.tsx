@@ -78,6 +78,7 @@ export function Contact({ resumeHref }: { resumeHref?: string }) {
           </div>
         )}
         <div className="closing-links">
+          <a href="/pilot">Plan a pilot <ArrowUpRight /></a>
           {github && isHttpUrl(github) && (
             <a href={github} target="_blank" rel="noopener noreferrer">
               GitHub <ArrowUpRight />

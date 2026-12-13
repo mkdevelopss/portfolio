@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: siteUrl, changeFrequency: "monthly", priority: 1 },
     { url: siteUrl + "/recruiter", changeFrequency: "monthly", priority: .85 },
     { url: siteUrl + "/cinema", changeFrequency: "monthly", priority: .8 },
+    { url: siteUrl + "/pilot", changeFrequency: "monthly", priority: .8 },
     { url: siteUrl + "/os", changeFrequency: "monthly", priority: .8 },
     ...projects.filter(p => tours[p.slug] && tours[p.slug].id !== "fooddora").map(p => ({
       url: siteUrl + film(tours[p.slug].id).href,

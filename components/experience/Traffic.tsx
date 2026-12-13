@@ -7,9 +7,17 @@ export function Traffic(){
  useEffect(()=>{
   if(path.startsWith("/admin")||navigator.doNotTrack==="1"||("globalPrivacyControl" in navigator && navigator.globalPrivacyControl))return;
   const ping=(key:string)=>navigator.sendBeacon?.("/api/pulse?event="+key);
-  const view=path==="/"?"home":path==="/recruiter"?"recruiter":path.startsWith("/projects/")?"project":"";
+  const view=path==="/"?"home":path==="/pilot"?"pilot":path==="/recruiter"?"recruiter":path.startsWith("/projects/")?"project":"";
   if(view)ping(view);
+  const played=new WeakSet<HTMLVideoElement>();
+  function play(e:Event){
+   if(e.target instanceof HTMLVideoElement&&!played.has(e.target)){
+    played.add(e.target);
+    ping("film");
+   }
+  }
   function click(e:MouseEvent){
+   if(e.target instanceof Element && e.target.closest("[data-save-brief]"))ping("brief");
    const a=e.target instanceof Element?e.target.closest("a"):null;
    if(!a)return;
    if(a.protocol==="mailto:")ping("email");
@@ -17,7 +25,8 @@ export function Traffic(){
    else if(a.pathname.startsWith("/demos/")||a.matches(".studio-screen,.vp-demo-link,.visit,.cs-action-primary"))ping("demo");
   }
   document.addEventListener("click",click,true);
-  return ()=> document.removeEventListener("click",click,true);
+  document.addEventListener("playing",play,true);
+  return ()=>{document.removeEventListener("click",click,true);document.removeEventListener("playing",play,true)};
  },[path]);
  return null;
 }

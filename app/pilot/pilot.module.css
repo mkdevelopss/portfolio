@@ -1,0 +1,34 @@
+.page{background:radial-gradient(ellipse at 12% 8%,#1e2548,transparent 48%),#090b14;min-height:100svh;color:#f5f4ff;padding:26px 0 68px;font-family:var(--f-body),sans-serif}
+.shell{max-width:1120px;width:91%;margin:auto}
+.page nav,.tabs,.links{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.page nav{justify-content:space-between;font-size:.9rem;padding-bottom:24px;border-bottom:1px solid #ffffff20}
+.page a{color:inherit;text-decoration:none}
+.page a:hover{text-decoration:underline}
+.page header{margin:clamp(36px,5vw,75px) 0 30px}
+.page small{font:600 .75rem var(--f-mono);letter-spacing:.12em;color:#94f5e1}
+.page h1,.page h2{font-family:var(--f-display);line-height:1.04;letter-spacing:-.05em;font-weight:700;text-wrap:balance}
+.page h1{font-size:clamp(44px,6.5vw,88px);margin:14px 0}
+.page em{color:#b1f3dd;font-style:normal}
+.page p{font-size:1rem;color:#c8cbdc;max-width:62ch;line-height:1.55}
+.page header p{font-size:clamp(16px,1.6vw,20px)}
+.page button{cursor:pointer;color:inherit;font-weight:600;min-height:46px;padding:10px 20px;border-radius:40px;background:transparent;border:1px solid #ffffff33}
+.page :focus-visible{outline:3px solid #ea9767;outline-offset:3px}
+.tabs button[aria-pressed=true]{background:#a8f6de;color:#0f2823}
+.board{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;margin:20px 0}
+.board section{min-width:0;border-radius:28px;padding:clamp(21px,3vw,43px)}
+.plan{background:radial-gradient(circle at 80% 140%,#504590,transparent 60%),#161a2c;border:1px solid #ffffff21}
+.page h2{font-size:clamp(32px,4vw,50px);margin:22px 0 14px}
+.page ol{margin:28px 0 4px;padding:0;list-style:none}
+.page li{display:flex;align-items:center;gap:18px;padding:16px 0;border-top:1px solid #ffffff2b;line-height:1.4}
+.page li b{font:500 .8rem var(--f-mono);color:#83f5df}
+.links{gap:14px 24px;margin-top:24px;font-weight:600;font-size:.94rem}
+.sheet{background:#f6f5ef;color:#17192c}
+.sheet small,.sheet p{color:#444963}
+.sheet h3{font-size:1.1rem;margin:14px 0 4px;font-weight:700}
+.sheet label{display:block;font-size:1.02rem;margin-top:18px}
+.sheet b{float:right}
+.sheet input{display:block;width:100%;height:34px;accent-color:#5548c6;cursor:pointer}
+.sheet button{color:white;background:#282641}
+.page footer{font-size:.9rem;color:#b6b8cd;padding-right:42px}
+@media(max-width:750px){.board{grid-template-columns:1fr}.tabs{gap:6px}.tabs button{font-size:.85rem;padding:9px 12px}.page nav{font-size:.8rem}}
+@media(prefers-reduced-motion:no-preference){.plan li{animation:lift .4s both}.plan li:nth-child(2){animation-delay:.09s}.plan li:nth-child(3){animation-delay:.18s}@keyframes lift{from{opacity:.1;transform:translateY(8px)}}}

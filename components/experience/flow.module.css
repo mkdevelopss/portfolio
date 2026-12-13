@@ -1,0 +1,16 @@
+.flow{background:radial-gradient(ellipse at 0 0,#213953,transparent 63%),#101220;color:#fcfaff;border:1px solid #514d73;border-radius:24px;padding:clamp(16px,3vw,28px);margin:18px 0;overflow-wrap:anywhere}
+.flow .path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.flow button{background:#ffffff08;border:1px solid #ffffff35;position:relative;border-radius:12px;padding:12px;color:inherit;font-weight:600;text-align:start;line-height:1.35;cursor:pointer;transition:background .25s}
+.path button:not(:last-child):after{content:"";position:absolute;top:50%;left:100%;width:16px;height:2px;background:#81ede5}
+.flow button[aria-pressed=true]{background:#b1faf1;color:#12242e;border-color:#91f6e1}
+.flow button:focus-visible{outline:3px solid #f7b486;outline-offset:3px}
+.flow small{display:block;letter-spacing:.08em;font:600 .75rem var(--f-mono);margin-bottom:8px;text-transform:uppercase}
+.flow p{color:#e7e8ff;line-height:1.6;margin:18px 0 0}
+.flow a{display:inline-flex;margin-top:24px;color:#b2fff5;font-weight:650}
+.demo{border-top:1px solid #ffffff25;margin-top:24px;padding-top:18px}
+.demo small,.demo b{color:#b2fff5}
+.demo input{width:100%;display:block;accent-color:#76e7d6;min-height:40px}
+.demo output{display:block;background:#ffffff0e;border-radius:12px;padding:12px;margin-top:12px;font-weight:600}
+.demo button{margin:8px 6px 0 0}
+@media(prefers-reduced-motion:no-preference){.flow p{animation:explain .32s ease-out}@keyframes explain{from{opacity:.2;transform:translateY(6px)}}}
+@media(max-width:580px){.flow .path{grid-template-columns:1fr;gap:10px}.path button small{display:inline;margin-inline-end:12px}.path button:not(:last-child):after{height:12px;width:2px;left:20px;top:100%}}

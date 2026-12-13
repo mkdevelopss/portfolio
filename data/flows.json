@@ -1,0 +1,142 @@
+{
+  "fooddora": [
+    [
+      "Choose a dish",
+      "Scan a table QR or open the public menu. The restaurant controls availability and options."
+    ],
+    [
+      "Place an order",
+      "The server checks the menu and prices. A checkout attempt has a key so a retry can reuse it."
+    ],
+    [
+      "Work the pass",
+      "Staff see new tickets, start cooking and mark dishes ready. A waiter can then take them to the table."
+    ]
+  ],
+  "inkwell": [
+    [
+      "Index a file",
+      "The document is split into passages so the search can return a specific part of a page."
+    ],
+    [
+      "Retrieve context",
+      "A question retrieves related text. The model uses the selected passages when composing its answer."
+    ],
+    [
+      "Verify a claim",
+      "Open a source and inspect the original wording. A high similarity score alone cannot establish correctness."
+    ]
+  ],
+  "marketbid": [
+    [
+      "Describe the repair",
+      "A customer selects a device and describes the problem before asking shops for offers."
+    ],
+    [
+      "Compare offers",
+      "Price and warranty can point to different shops. Test both constraints in the sample quote tool."
+    ],
+    [
+      "Choose a shop",
+      "Inspect the parts and warranty terms with the seller before accepting an offer."
+    ]
+  ],
+  "jazan": [
+    [
+      "Define the area",
+      "Enter covered area or convert the plot into covered square feet using floors and coverage."
+    ],
+    [
+      "Apply a rate",
+      "Multiply the covered area by a local rate and add a contingency for planning."
+    ],
+    [
+      "Confirm scope",
+      "Save the estimate and compare assumptions with a written contractor quote."
+    ]
+  ],
+  "hal": [
+    [
+      "Browse the catalogue",
+      "Browse by need and filter products by price and delivery preference."
+    ],
+    [
+      "Compare totals",
+      "For one item, add standard shipping unless its price qualifies for free delivery."
+    ],
+    [
+      "Review checkout",
+      "Confirm stock, address and final delivery charges for the whole cart."
+    ]
+  ],
+  "groq": [
+    [
+      "Select a thread",
+      "Find a conversation by title or start from an editable prompt."
+    ],
+    [
+      "Stream a response",
+      "The backend forwards model output incrementally. The browser displays each arriving update."
+    ],
+    [
+      "Keep a transcript",
+      "After the response stops, save the visible conversation as a text file."
+    ]
+  ],
+  "brief": [
+    [
+      "Read a brief",
+      "Break a client request into goals, constraints and source quotations."
+    ],
+    [
+      "Check evidence",
+      "Reject quotations absent from the brief and flag decisions that block a ticket."
+    ],
+    [
+      "Prepare a handoff",
+      "Group work under epics and export acceptance checks for each story."
+    ]
+  ],
+  "reviewer": [
+    [
+      "Read the ticket",
+      "Connect a pull request to the expected behavior and available acceptance criteria."
+    ],
+    [
+      "Evaluate the change",
+      "Check the proposed change against the ticket and surface missing information."
+    ],
+    [
+      "Triage results",
+      "Separate review modes, inspect blockers and keep human review in the loop."
+    ]
+  ],
+  "analyzer": [
+    [
+      "Read the repository",
+      "Select an authorized repository and inspect the project structure and languages."
+    ],
+    [
+      "Inspect dependencies",
+      "Read declared package specifications, available metadata and warning notes."
+    ],
+    [
+      "Plan the review",
+      "Filter by manifest or issue and save the matching rows for follow-up."
+    ]
+  ],
+  "distribution": [
+    [
+      "Import a ledger",
+      "Map products, customers and opening balances. Inspect invalid rows before committing the import."
+    ],
+    [
+      "Follow a route",
+      "Record visits and orders. Compare the invoices with deliveries and receipts for the same territory."
+    ],
+    [
+      "Reconcile totals",
+      "Choose the period and territory, then compare a report field against an independent ledger."
+    ]
+  ]
+}

@@ -1,5 +1,5 @@
 import {metrics,week} from "@/lib/traffic";
-const labels={home:"Homepage views",project:"Case study views",recruiter:"Recruiter views",email:"Email clicks",cv:"CV clicks",demo:"Demo clicks",assistant:"Questions"};
+const labels={home:"Homepage views",project:"Case study views",recruiter:"Recruiter views",email:"Email clicks",cv:"CV clicks",demo:"Demo clicks",assistant:"Questions",film:"Film starts",pilot:"Pilot views",brief:"Brief saves"};
 export async function TrafficReport(){
  const days=await week().catch(()=>null);
  if(!days)return <p>Recent counters are unavailable. Refresh to retry.</p>;
