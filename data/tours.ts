@@ -1,0 +1,12 @@
+export const tours:Record<string,{id:string;name:string;steps:[string,string,string];prompt:string}>={
+ "fooddora":{id:"fooddora",name:"FoodDora",steps:["Guest menu","FastAPI orders","Kitchen tickets"],prompt:"Explore Vorzo’s menu, from classic pizzas to burgers."},
+ "support-rag-chatbot":{id:"inkwell",name:"Inkwell",steps:["PDF passages","ChromaDB retrieval","Cited answer"],prompt:"Check a return policy against the exact passage."},
+ "marketbid":{id:"marketbid",name:"MarketBid",steps:["Repair request","Shop quotes","Price comparison"],prompt:"Compare the cheapest repair with the longest warranty."},
+ "jazan-contractor":{id:"jazan",name:"Jazan Contractor",steps:["Project gallery","Area × rate","Quote request"],prompt:"Take a construction estimate into a quote request."},
+ "hal-pk":{id:"hal",name:"Hal.pk",steps:["Product catalogue","Delivery filter","Shopping cart"],prompt:"Find a product with free delivery, then save it."},
+ "groq-chatbot":{id:"groq",name:"Groq Chat",steps:["Prompt","Groq stream","SQLite history"],prompt:"Watch a response arrive and find the conversation again."},
+ "brief-to-tickets":{id:"brief",name:"Brief to Jira",steps:["Client brief","Draft tickets","Reviewed export"],prompt:"See which questions still need answers before export."},
+ "ai-pr-reviewer":{id:"reviewer",name:"AI PR Reviewer",steps:["Pull request","Ticket criteria","Review feedback"],prompt:"Inspect a blocked pull request and the missing requirement."},
+ "repo-analyzer":{id:"analyzer",name:"Repo Analyzer",steps:["GitHub metadata","Dependency checks","Activity report"],prompt:"Identify a package warning and check commit activity."},
+ "distributionos":{id:"distribution",name:"DistributionOS",steps:["Sales records","Period filters","Collection report"],prompt:"Compare route sales with outstanding balances."}
+};

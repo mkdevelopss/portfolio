@@ -11,6 +11,7 @@ import { profile } from "@/data/profile";
 import { applyProjectOverrides } from "@/lib/content";
 import { getSettings } from "@/lib/store";
 import { isHttpUrl, getSiteUrl } from "@/lib/utils";
+import {tours} from "@/data/tours";
 import "./case-study.css";
 
 export const revalidate = 600;
@@ -102,7 +103,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const index = all.findIndex((item) => item.slug === slug);
   const previous = all[(index - 1 + all.length) % all.length];
   const next = all[(index + 1) % all.length];
+  const tour=tours[slug];
   const sections = [
+    tour && ["walkthrough","Product walkthrough"],
     project.problem && ["challenge", "The challenge"],
     project.motivation && ["motivation", "Why this matters"],
     project.audience && ["audience", "Who it is for"],
@@ -183,6 +186,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </aside>
         <article className="cs-article">
           <p className="cs-article-eyebrow">INSIDE THE PROJECT</p>
+          {tour && <section className="cs-section" id="walkthrough">
+            <h2>Product walkthrough</h2>
+            <div className="tour-split">
+             <video playsInline controls preload="none" poster={"/films/"+tour.id+".jpg"} src={"/films/"+tour.id+".mp4"} aria-label={tour.name+" walkthrough"}/>
+             <div><p>{tour.prompt}</p>
+              <ol aria-label="System flow">{tour.steps.map((step,i)=><li key={step}><span>0{i+1}</span>{step}</li>)}</ol>
+              <small>{tour.id==="fooddora"?"Recorded from Vorzo’s public menu. Prices may change.":"Interface demonstration with sample data."}</small>
+             </div>
+            </div>
+           </section>}
           <TextSection id="challenge" heading="The challenge">{project.problem && <p>{project.problem}</p>}</TextSection>
           <TextSection id="motivation" heading="Why this matters">{project.motivation && <p>{project.motivation}</p>}</TextSection>
           <TextSection id="audience" heading="Who it is for">{project.audience && <p>{project.audience}</p>}</TextSection>

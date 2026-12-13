@@ -69,7 +69,7 @@ export const profile: Profile = {
     email: "muzammilkhalid7861@gmail.com",
     github: "https://github.com/mkdevelopss",
     linkedin: "https://www.linkedin.com/in/muzammil-khalid-7b856b301",
-    resume: "/documents/Muzammil_Khalid_CV.pdf",
+    resume: "/documents/Muzammil-Khalid.pdf",
   },
   contact: {
     invitation:

@@ -20,6 +20,14 @@ export const statusLabels: Record<ProjectStatus, string> = {
  */
 export const projects: Project[] = [
   {
+    slug:"hal-pk", title:"Hal.pk", category:"web", status:"in-progress", featured:false,visual:"website",
+    image:{src:"/images/hal-pk.webp",width:1440,height:900,alt:"Hal.pk shopping catalogue"},
+    summary:"A shopping catalogue for comparing products, saving favourites and checking delivery eligibility.",
+    problem:"Shipping can change the cost of a purchase at checkout.",
+    solution:"Let shoppers narrow results to free delivery, save an option and check the cart.",
+    technologies:["JavaScript","HTML","CSS"], features:["Delivery filter","Saved items","Cart summary"]
+  },
+  {
     slug: "support-rag-chatbot",
     image: {src: "/images/inkwell.webp", width: 1440, height: 900, alt: "Inkwell chat workspace using a sample employee session"},
     title: "Inkwell · Document Q&A",

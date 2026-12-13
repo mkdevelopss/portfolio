@@ -1,0 +1,36 @@
+.mk-os{--m:#83f8db;--paper:#f7f6ff;--rim:#ffffff32;min-height:100svh;overflow:hidden;color:var(--paper);background:radial-gradient(ellipse 58% 44% at 50% 40%,#49328a88,transparent),radial-gradient(ellipse 60% 59% at 8% 67%,#143a5680,transparent),#080915;padding:0 0 68px;font:16px 'IBM Plex Sans Variable',sans-serif}
+.mk-os nav,.os-heading,.mk-os article header,.os-title,.os-actions,.mk-os footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mk-os nav,.os-heading{width:min(94%,1200px);margin:auto}
+.mk-os nav{height:72px;border-bottom:1px solid var(--rim)}
+.mk-os nav b{letter-spacing:-.045em;font-size:23px}
+.mk-os a,.mk-os button{color:inherit;cursor:pointer;text-decoration:none}
+.mk-os button{border:none;background:none;font:inherit}
+.mk-os button:hover,.mk-os a:hover{color:var(--m)}
+.os-heading{margin:24px auto 8px;color:var(--m);font:13px 'JetBrains Mono Variable',monospace}
+.os-heading button,.os-title button,.mk-os header button{padding:9px 15px;border:1px solid var(--rim);border-radius:48px}
+.os-space{--card:min(54vw,69vh,710px);--radius:calc(var(--card) * 1.76);display:grid;place-items:center;perspective:1550px;height:calc(var(--card)*.76);min-height:260px;touch-action:pan-y}
+.os-ring{position:relative;width:var(--card);height:calc(var(--card) * .625);transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.8,.26,1)}
+.os-card.os-card{position:absolute;inset:0;padding:0;overflow:hidden;border:1px solid #dacdffc4;box-shadow:0 28px 75px #040219bb,0 0 42px #9a70ff32;border-radius:18px;background:#101123;transition:opacity .65s;backface-visibility:hidden}
+.os-card img,.os-grid img{width:100%;height:100%;object-fit:cover;object-position:top}
+.os-card span{position:absolute;bottom:12px;left:12px;background:#0b0c1fec;padding:10px 17px;border-radius:32px;font-size:13px}
+.os-title{justify-content:center;font-size:24px;margin:10px auto 0;width:min(94%,780px)}
+.mk-os h1,.mk-os h2{font:650 clamp(34px,5vw,72px)/1.1 'Bricolage Grotesque Variable',sans-serif;letter-spacing:-.05em;text-align:center;margin:0;min-width:55%}
+.mk-os>p{font-size:18px;color:#ccc9de;text-align:center;margin:12px auto 24px;padding:0 15px}
+.os-actions,.mk-os footer{justify-content:center;flex-wrap:wrap;font-size:15px}
+.os-actions>*{padding:12px 20px;border:1px solid var(--rim);border-radius:28px}
+.os-actions button:first-child{background:var(--m);color:#101222;font-weight:650}
+.mk-os footer{margin:38px auto 0;padding:14px 18px;border-radius:22px;border:1px solid var(--rim);background:#ffffff0d;width:max-content;max-width:94%;gap:20px}
+.os-grid{width:min(90%,1000px);display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));margin:32px auto;gap:18px}
+.os-grid img{height:auto;aspect-ratio:1.6;border-radius:10px;margin-bottom:7px}
+.mk-os dialog{margin:auto;width:min(740px,94vw);background:#131424;color:white;max-height:90dvh;border:1px solid #aba2e676;border-radius:24px;padding:0;overscroll-behavior:contain}
+.mk-os dialog::backdrop{background:#050714ce;backdrop-filter:blur(14px)}
+.mk-os article{padding:24px;line-height:1.6}
+.mk-os article header{margin-bottom:20px}
+.mk-os article a,.mk-os small,.mk-os li::marker{color:var(--m)}
+.mk-os article p,.mk-os article ol{margin:14px auto;color:#d5d2e7}
+.mk-os article ol{list-style:decimal;padding-left:24px}
+.mk-os article h2{font-size:40px;margin:16px 0;text-align:left}
+.os-movie{display:grid;grid-template-columns:45% 1fr;align-items:center;gap:24px}
+.os-movie video{width:100%;aspect-ratio:9/16;border-radius:14px;max-height:65svh;background:black}
+@media(max-width:680px){.os-space{--card:71vw;min-height:0;height:65vw;perspective:820px}.mk-os nav{font-size:12px;height:60px}.mk-os nav b{font-size:17px}.os-heading{font-size:11px}.mk-os h1{font-size:clamp(26px,7.2vw,39px)}.mk-os footer{gap:11px;font-size:13px;padding:14px 10px}.os-card span{font-size:11px;padding:6px 10px}.mk-os>p{font-size:16px}.os-title button{padding:6px 10px}.os-actions{gap:7px;font-size:13px}.os-actions>*{padding:10px 12px}.os-movie{display:block}.mk-os article{padding:14px}.os-grid{grid-template-columns:1fr 1fr;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.os-ring,.os-card{transition:none}}

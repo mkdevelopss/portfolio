@@ -1,3 +1,4 @@
+import Shortlist from "./Shortlist";
 import Link from "next/link";
 import {experience} from "@/data/experience";
 import {profile} from "@/data/profile";
@@ -18,11 +19,8 @@ export default async function Recruiter(){
  <section><h2>Experience &amp; education</h2>
  {experience.map(e=><div key={e.organization}><b>{e.role} · {e.organization}</b><small>{e.dates}</small><p>{e.description}</p></div>)}
  {profile.education.map(e=><div key={e.institution}><b>{e.degree} {e.field} · {e.institution}</b><small>{e.dates}</small></div>)}</section>
- <section><h2>Selected projects</h2>
- {["fooddora","support-rag-chatbot","gan-vs-dcgan","marketbid"].map(slug=>{
- const item=projects.find(p=>p.slug===slug);
- return item?<div key={slug}><Link href={"/projects/"+slug}><b>{item.title}</b></Link><small>{item.technologies.slice(0,3).join(" · ")}</small><p>{item.summary}</p></div>:null;
- })}</section>
+ <Shortlist projects={projects.map(({slug,title,technologies,summary})=>({slug,title,technologies,summary}))}/>
+ <Link href="/os">Open interactive portfolio ↗</Link> ·
  <Link href="/#assistant">Ask about a skill or project</Link>
  </main>
 }

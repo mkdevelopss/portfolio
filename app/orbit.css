@@ -470,3 +470,6 @@ body:not(:has(.cursor-crew[data-ready])) .study-controls .replay-build {display:
 .crew-frame[data-reverse][data-tool=write] {
   border-color:#ab9bffb0;
 }
+.orbit .social{flex-wrap:wrap;row-gap:0}
+.orbit .social a[href="/os"]{font-size:.9rem;gap:4px;color:var(--orbit)}
+@media(max-width:570px){.orbit .social{column-gap:11px}.orbit .social a[href="/os"],.orbit .social a:last-child{font-size:.78rem}.orbit .social a:last-child::before{display:none}}

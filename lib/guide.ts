@@ -1,4 +1,5 @@
 import "server-only";
+import {tours} from "@/data/tours";
 import type {Chunk} from "./knowledge";
 import type {Project} from "@/data/types";
 import {profile} from "@/data/profile";
@@ -50,6 +51,20 @@ export function guide(q:string,projects:Project[],context:Chunk[],history:string
    ...(p.repoUrl ? [{label:"Source code",href:p.repoUrl}] : []),
    ...(p.slug === "fooddora" ? [{label:"Try a practice order",href:"https://fooddora.app/for-restaurants#demo"}] : []),
  ];
+ if (/\b(video|watch|film|walkthrough|trailer|showreel|3d|muzammil os)\b/.test(question)) {
+   const pick=named[0]??projects.find(p=>p.slug===page);
+   if(pick && tours[pick.slug])return result(tours[pick.slug].prompt,[{label:"Play "+tours[pick.slug].name,href:"/projects/"+pick.slug+"#walkthrough"},{label:"More films",href:"/os"}]);
+   return result("Open Muzammil OS to browse the project films. Use the arrow keys or swipe between apps.",[{label:"Explore Muzammil OS",href:"/os"}]);
+ }
+ if (/architectur|data flow|how does .* work/.test(question) && named[0] && tours[named[0].slug]){
+  const p=named[0];
+  return result(tours[p.slug].steps.join(" → ")+". "+(p.solution||p.summary),[link(p),{label:"Watch the workflow",href:"/projects/"+p.slug+"#walkthrough"}]);
+ }
+ if (/recommend|best fit|shortlist|which projects? (for|should)|where should i start/.test(question)){
+  const ids=/restaurant|order|retail|business|commerce/.test(question)?["fooddora","distributionos","marketbid"]:/front.end|frontend|design|interface|web/.test(question)?["marketbid","jazan-contractor","hal-pk"]:/ml|machine learning|vision|research/.test(question)?["gan-vs-dcgan","cats-vs-dogs","insurance-claim-prediction"]:["support-rag-chatbot","brief-to-tickets","ai-pr-reviewer"];
+  const picks=ids.flatMap(id=>projects.filter(p=>p.slug===id));
+  if(picks.length)return result(picks.map(p=>p.title+" — "+(tours[p.slug]?.prompt??p.summary)).join("\n\n"),[...picks.map(link),{label:"Filter by role",href:"/recruiter"}]);
+ }
  const contact = [{label:"Email Muzammil",href:"mailto:"+profile.links.email},{label:"Contact details",href:"/#contact"}];
  if (focus==="Freelance" && /brief|prepare a request|start a project/.test(question) && !named.length) {
    const template = "Goal: \nAudience: \nKey features: \nDeadline: \nBudget range: ";

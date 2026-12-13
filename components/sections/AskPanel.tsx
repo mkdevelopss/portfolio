@@ -11,9 +11,9 @@ interface Message {
 
 const guides = [
   { label: "Projects", prompt: "Find a project by technology or explore a live demo.",
-    questions: ["Which websites are live?", "Which projects use LLMs?", "Show AI projects", "Show projects using FastAPI"] },
+    questions: ["Watch the FoodDora trailer", "How does Inkwell work?", "Which websites are live?", "Which projects use LLMs?", "Show AI projects", "Show projects using FastAPI"] },
   { label: "Hiring", prompt: "Check experience, education, availability or download the CV.",
-    questions: ["What did he do at Devsinc?", "What is his education?", "Show me his CV", "Is he available?"] },
+    questions: ["Recommend projects for an ML role", "Recommend frontend work", "What did he do at Devsinc?", "What is his education?", "Show me his CV", "Is he available?"] },
   { label: "Freelance", prompt: "Explore similar work and put together a project request.",
     questions: ["How much for a website?", "Help me prepare a project brief", "Show Jazan Contractor", "How can I contact him?"] },
 ];
