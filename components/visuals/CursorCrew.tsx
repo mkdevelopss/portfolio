@@ -1,823 +1,630 @@
 "use client";
-
 import { useEffect, useRef } from "react";
+import { opening, sections, type Layer, type Tool } from "./buildTargets";
+import { textRun } from "./cursorText";
 
-const colors = [
-  "#58dfff",
-  "#ff90b7",
-  "#b796ff",
-  "#ffcb57",
-  "#58f0bd",
-  "#ff8957",
-  "#b6ed74",
-  "#fb92ee",
+const palette = [
+  "#55eafa",
+  "#ff87bc",
+  "#b89aff",
+  "#ffd257",
+  "#63f1b1",
+  "#ff9371",
+  "#c3ef76",
+  "#fb9cf3",
+  "#75a6ff",
 ];
-// Rest in the margins between edits, clear of the links and the chat button.
-const margins = [
-  [0.031, 0.33],
-  [0.94, 0.164],
-  [0.963, 0.732],
-  [0.047, 0.879],
-  [0.016, 0.701],
-  [0.957, 0.445],
-  [0.062, 0.179],
-  [0.911, 0.853],
-];
-const clamp = (n: number) => Math.min(1, Math.max(n, 0));
+const slots = Array.from({ length: 36 }, (_, i) => palette[i % palette.length]);
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (n: number) => n * n * (3 - 2 * n);
 type Point = { x: number; y: number };
-type Mode = "write" | "place" | "fit" | "guide";
 type Rect = Point & { w: number; h: number };
-type Task = {
-  element: HTMLElement;
-  mode: Mode;
-  start: number;
-  duration: number;
-  from?: Point;
-  box?: Rect;
-  fixed: boolean;
-  intro: boolean;
-  reverse: boolean;
-  travel: number;
-  ink?: ReturnType<typeof prepareText>;
-};
-type Editor = {
-  pointer: SVGSVGElement;
+type Cursor = {
+  id: number;
+  color: string;
+  arrow: SVGSVGElement;
   frame: HTMLDivElement;
   caret: HTMLDivElement;
-  guide: SVGPathElement;
-  color: string;
   point: Point;
-  queue: Task[];
-  rest?: { from: Point; start: number; to: Point };
+  from: Point;
+  active: boolean;
+  rest?: { to: Point; start: number; from: Point };
 };
-
-// Reserve the finished text's exact line breaks and move one insertion point
-// per grapheme. The original text stays searchable and available to readers.
-function prepareText(element: HTMLElement, hidden: Highlight) {
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  const letters: { node: Text; offset: number; time: number }[] = [];
-  let clock = 0;
-  let node: Node | null;
-  const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
-  while ((node = walker.nextNode())) {
-    const text = node as Text;
-    if (text.parentElement?.closest(".sr-only")) continue;
-    for (const { segment, index } of segmenter.segment(text.data)) {
-      clock +=
-        0.83 +
-        0.32 * Math.sin(letters.length * 4.1) +
-        (segment === " " ? 0.4 : /[.,]/.test(segment) ? 1 : 0);
-      letters.push({ node: text, offset: index + segment.length, time: clock });
-    }
-    // Pause slightly when the writer moves to a new line.
-    clock += 1.3;
-  }
-  if (!letters.length) return;
-  const tail = document.createRange();
-  tail.selectNodeContents(element);
-  const tip = document.createRange();
-  element.dataset.writing = "";
-  hidden.add(tail);
-  // On a return trip only edit the suffix, leaving the context readable.
-  const cut = Math.max(
-    1,
-    letters.length - 9,
-    element.matches("h1")
-      ? letters.findIndex((l) => l.node !== letters[0].node)
-      : 0,
-    letters.findLastIndex(({ node, offset }) =>
-      /\s/.test(node.data[offset - 1]),
-    ) + 1,
-  );
-  let i = 0;
+type Edit = {
+  el: HTMLElement;
+  tool: Tool;
+  hands: Cursor[];
+  box: Rect;
+  fixed: boolean;
+  start: number;
+  flight: number;
+  duration: number;
+  reverse: boolean;
+  opening: boolean;
+  text?: ReturnType<typeof textRun>;
+};
+function move(node: SVGElement | HTMLElement, x: number, y: number) {
+  node.style.transform = `translate3d(${x}px,${y}px,0)`;
+}
+function point(c: Cursor, x: number, y: number) {
+  c.point = { x, y };
+  move(c.arrow, x, y);
+}
+function glide(c: Cursor, from: Point, to: Point, amount: number) {
+  const t = ease(clamp(amount)),
+    arc =
+      Math.sin(t * Math.PI) * (0.06 + (c.id % 4) * 0.02) * (c.id % 2 ? 1 : -1);
+  const dx = to.x - from.x,
+    dy = to.y - from.y;
+  point(c, from.x + t * dx - arc * dy, from.y + t * dy + arc * dx);
+}
+function outline(c: Cursor, b: Rect, dimensions: boolean) {
+  const f = c.frame;
+  f.hidden = false;
+  move(f, b.x, b.y);
+  f.style.width = b.w + "px";
+  f.style.height = b.h + "px";
+  if (dimensions && b.w > 72 && b.h > 20 && b.y + b.h < innerHeight - 20)
+    f.dataset.size = Math.round(b.w) + " × " + Math.round(b.h);
+  else delete f.dataset.size;
+}
+// Multiple hands hold different corners of the same live selection.
+function corner(b: Rect, index: number): Point {
   return {
-    update(progress: number, reverse: boolean) {
-      if (reverse) {
-        const deleted =
-          clamp(progress / 0.36) - clamp((progress - 0.49) / 0.46);
-        i = letters.length - Math.round((letters.length - cut) * deleted);
-      } else {
-        while (i < letters.length && letters[i].time <= clock * progress) i++;
-      }
-      const { node, offset } = letters[Math.max(i - 1, 0)];
-      tail.setStart(node, i ? offset : 0);
-      tip.setStart(node, i ? offset : 0);
-      tip.collapse(true);
-      return tip.getBoundingClientRect();
-    },
-    finish() {
-      hidden.delete(tail);
-      delete element.dataset.writing;
-    },
+    x: b.x + (index === 0 || index === 3 ? b.w : 0),
+    y: b.y + (index === 0 || index === 2 ? b.h : 0),
   };
 }
-
-// Each row is a sequence for one pointer. Jobs in the same row are consecutive.
-type Step = [selector: string, mode: Mode, delay: number, duration: number];
-const intro: Step[][] = [
-  [
-    [".orbit h1", "write", 0, 1240],
-    [".orbit .social", "place", 1700, 400],
-  ],
-  [
-    [".site-header .brand", "place", 0, 330],
-    [".orbit .role", "write", 790, 1250],
-  ],
-  [
-    [".sculpture", "place", 140, 1170],
-    [".orbit-foot span", "place", 1720, 350],
-  ],
-  [
-    [".orbit .signal", "write", 180, 720],
-    [".orbit .bio", "write", 1360, 2100],
-  ],
-  [
-    [".nav-desktop", "place", 60, 600],
-    [".orbit-actions a:first-child", "place", 1710, 550],
-  ],
-  [
-    [".header-actions", "place", 300, 520],
-    [".orbit-actions a:nth-child(2)", "place", 1950, 530],
-  ],
-  [
-    [".orbit-foot a", "place", 290, 440],
-    [".specialties", "write", 1550, 1150],
-  ],
-  [[".agent-launch", "place", 420, 650]],
-];
-
-// Observe stable containers. Individual cards can change under search,
-// filters or swipe without replacing their section.
-const targets = [
-  ".orbit h1",
-  "main section h2",
-  ".reel-frame",
-  ".preview-row",
-  ".vp-stats",
-  ".experiments article",
-  ".vp-quicklinks",
-  ".journey-card",
-  ".portrait",
-  ".avatar",
-  ".principles li",
-  ".interests",
-  ".skill-card",
-  ".closing-note",
-  ".closing-mail",
-  ".closing-links",
-  ".footer-name",
-  ".footer-base",
-].join(",");
-const move = (el: HTMLElement | SVGElement, x: number, y: number) => {
-  el.style.transform = `translate3d(${x}px,${y}px,0)`;
-};
-
-function release(task: Task) {
-  task.ink?.finish();
-  delete task.element.dataset.staged;
-  task.element.style.removeProperty("translate");
-  if (task.mode === "fit") {
-    delete task.element.dataset.fitting;
-    task.element.style.removeProperty("scale");
+function rectAt(b: Rect, s: number, center: boolean): Rect {
+  const offset = center ? (1 - s) / 2 : 0;
+  return {
+    x: b.x + b.w * offset,
+    y: b.y + b.h * offset,
+    w: b.w * s,
+    h: b.h * s,
+  };
+}
+function measure(el: HTMLElement, tool: Tool) {
+  let r = el.getBoundingClientRect();
+  if (tool === "write") {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const glyphs = range.getBoundingClientRect();
+    if (glyphs.width && glyphs.height && glyphs.width <= r.width + 8)
+      r = glyphs;
   }
+  if (el.matches(".sculpture canvas")) {
+    // Use the visible part of the oversize WebGL surface, clear of its controls.
+    const area = el.parentElement!.getBoundingClientRect();
+    const size = Math.min(area.width, area.height * 0.88, r.width * 0.87);
+    r = new DOMRect(
+      area.left + (area.width - size) / 2,
+      area.top + area.height * 0.43 - size / 2,
+      size,
+      size,
+    );
+  }
+  if (el.matches(".orbit-grid")) {
+    const left = Math.max(r.left + 10, 10);
+    r = new DOMRect(
+      left,
+      r.top + 6,
+      r.width - 20,
+      Math.min(innerHeight - r.top - 18, r.height - 16),
+    );
+  }
+  return r;
+}
+
+function mount(layer: HTMLDivElement) {
+  const study = document.querySelector<HTMLElement>(".sculpture")!;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const ink =
+    typeof Highlight !== "undefined" && CSS.highlights
+      ? new Highlight()
+      : undefined;
+  if (ink) CSS.highlights.set("pending-ink", ink);
+  const crew: Cursor[] = Array.from(layer.children, (node, id) => {
+    const angle = id * 2.39996;
+    const initial = {
+      x: innerWidth * 0.5 + Math.sin(angle) * (18 + id),
+      y: innerHeight * 0.48 + Math.cos(angle) * (18 + id),
+    };
+    const arrow = node.querySelector<SVGSVGElement>(".crew-pointer")!;
+    move(arrow, initial.x, initial.y);
+    return {
+      id,
+      color: slots[id],
+      arrow,
+      frame: node.querySelector<HTMLDivElement>(".crew-frame")!,
+      caret: node.querySelector<HTMLDivElement>(".crew-caret")!,
+      point: initial,
+      from: initial,
+      active: false,
+    };
+  });
+  let enabled = false,
+    opened = false,
+    raf = 0,
+    ascending = false,
+    lastY = scrollY,
+    swipeTimer = 0,
+    browsingUntil = 0;
+  const edits = new Map<HTMLElement, Edit>();
+  const waiting = new Set<HTMLElement>();
+  const plans = new Map<HTMLElement, Layer>();
+  const schedule = () => {
+    if (!raf) raf = requestAnimationFrame(draw);
+  };
+
+  function dock(c: Cursor, now: number) {
+    c.frame.hidden = c.caret.hidden = true;
+    delete c.caret.dataset.undo;
+    delete c.arrow.dataset.drag;
+    delete c.arrow.dataset.job;
+    delete c.arrow.dataset.reverse;
+    c.active = false;
+    // Rest near the last edit. Avoid a second sweep across the page.
+    // A few collaborators stay in the gutters between jobs.
+    const parked = c.id % 6 === 0;
+    const side = c.point.x > innerWidth * 0.5 ? 1 : -1;
+    const gutter = Math.max(5, Math.min(48, (innerWidth - 1270) / 4));
+    const x = side > 0 ? innerWidth - 16 : 4;
+    const y = Math.min(
+      innerHeight - 48,
+      Math.max(75, c.point.y + ((c.id % 7) - 3) * 15),
+    );
+    c.rest = {
+      from: c.point,
+      to: parked
+        ? {
+            x: side > 0 ? innerWidth - gutter - 12 : gutter,
+            y: innerHeight * (0.17 + c.id * 0.022),
+          }
+        : { x: c.point.x + (x - c.point.x) * 0.38, y },
+      start: now + 135 + (c.id % 5) * 44,
+    };
+    c.arrow.toggleAttribute("data-parked", parked);
+    c.arrow.dataset.rest = "";
+  }
+  function release(edit: Edit, now: number) {
+    const { el } = edit;
+    edit.text?.finish();
+    delete el.dataset.staged;
+    delete el.dataset.writing;
+    delete el.dataset.fitting;
+    el.style.removeProperty("--build-fraction");
+    for (const c of edit.hands) dock(c, now);
+    edits.delete(el);
+  }
+  function finish(scope?: Element) {
+    const now = performance.now();
+    for (const edit of edits.values())
+      if (!scope || scope.contains(edit.el)) release(edit, now);
+    if (enabled) schedule();
+  }
+  function assign(
+    el: HTMLElement,
+    plan: Layer,
+    reverse: boolean,
+    intro = false,
+    order = 0,
+  ) {
+    if (edits.has(el) || !el.isConnected) return;
+    let { tool } = plan;
+    const r = measure(el, tool);
+    const fixed = !!el.closest(".site-header,.agent-launch");
+    if (
+      !r.width ||
+      !r.height ||
+      r.bottom <= 0 ||
+      r.top >= innerHeight ||
+      r.left >= innerWidth ||
+      r.right <= 0
+    )
+      return;
+    const free = crew.filter((c) => !c.active);
+    if (!free.length) return;
+    const text = tool === "write" && ink ? textRun(el, ink, r) : undefined;
+    if (tool === "write" && !text) tool = "place";
+    const box = {
+      x: r.left,
+      y: r.top + (fixed ? 0 : scrollY),
+      w: r.width,
+      h: r.height,
+    };
+    const count = Math.min(plan.handles, free.length);
+    const hands: Cursor[] = [];
+    for (let i = 0; i < count; i++) {
+      const goal = corner({ ...box, y: r.top }, i);
+      const distance = (c: Cursor) =>
+        Math.hypot(goal.x - c.point.x, goal.y - c.point.y);
+      const c = intro
+        ? free[0]
+        : free.reduce((a, b) => (distance(a) < distance(b) ? a : b));
+      free.splice(free.indexOf(c), 1);
+      c.active = true;
+      c.rest = undefined;
+      c.from = c.point;
+      delete c.arrow.dataset.parked;
+      delete c.arrow.dataset.rest;
+      delete c.arrow.dataset.idle;
+      c.arrow.dataset.job = tool;
+      c.arrow.toggleAttribute("data-reverse", reverse);
+      delete c.frame.dataset.snap;
+      c.frame.dataset.tool = tool;
+      c.frame.toggleAttribute("data-reverse", reverse);
+      c.frame.style.setProperty("--hand", c.color);
+      hands.push(c);
+    }
+    const id = hands[0].id;
+    const delay = ((id * 83) % 210) + (intro ? 240 : 0) + (order % 4) * 35;
+    const flight = (intro ? 535 : 300) + ((id * 29) % 155);
+    const length = el.textContent?.trim().length || 0;
+    const duration =
+      plan.duration ||
+      (tool === "write"
+        ? Math.min(2070, 770 + length * 27)
+        : 960 + ((id * 53) % 475));
+    const start = performance.now() + delay;
+    if (!reverse && tool !== "frame" && tool !== "guide")
+      el.dataset.staged = tool;
+    edits.set(el, {
+      el,
+      hands,
+      box,
+      tool,
+      start,
+      flight,
+      duration: reverse ? Math.min(duration + 100, 1450) : duration,
+      reverse,
+      opening: intro,
+      fixed,
+      text,
+    });
+    schedule();
+  }
+
+  function render(edit: Edit, now: number) {
+    const { el, hands, start, flight, duration, reverse, text, tool } = edit;
+    const lead = hands[0],
+      age = now - start;
+    const b = { ...edit.box, y: edit.box.y - (edit.fixed ? 0 : scrollY) };
+    if (!el.isConnected || b.y + b.h < 0 || b.y >= innerHeight) {
+      release(edit, now);
+      return;
+    }
+    const center = hands.length > 1;
+    if (age < flight) {
+      const letter = reverse ? text?.end : text?.start;
+      const initial = rectAt(b, reverse ? 1 : center ? 0.14 : 0, center);
+      hands.forEach((hand, i) => {
+        const to = letter
+          ? { x: b.x + letter.x, y: b.y + letter.y + letter.h * 0.82 }
+          : corner(initial, i);
+        glide(hand, hand.from, to, age / flight);
+      });
+      return;
+    }
+    const p = clamp((age - flight) / duration);
+    if (text) {
+      if (!el.hasAttribute("data-writing")) {
+        delete el.dataset.staged;
+        el.dataset.writing = "";
+      }
+      const tip = text.paint(p, reverse);
+      if (!tip) {
+        release(edit, now);
+        return;
+      }
+      const x = b.x + tip.x,
+        y = b.y + tip.y;
+      lead.caret.hidden = false;
+      lead.caret.style.height = tip.h * 0.81 + "px";
+      lead.caret.style.background = lead.color;
+      lead.caret.toggleAttribute(
+        "data-undo",
+        reverse && p < 0.5 && el.matches("h1,h2"),
+      );
+      move(lead.caret, x, y + tip.h * 0.09);
+      point(lead, x + 3, y + tip.h * 0.88);
+      outline(lead, { x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4 }, false);
+    } else {
+      // On the way back, take the layer down to its construction lines,
+      // then pull its handles back to the final measured size.
+      const rewind = ease(clamp(p / 0.42)) - ease(clamp((p - 0.51) / 0.46));
+      const grow = ease(clamp(p / 0.83));
+      const s = reverse
+        ? 1 - rewind * (tool === "frame" ? 0.52 : 0.29)
+        : center
+          ? 0.14 + 0.86 * grow
+          : grow;
+      const area = rectAt(b, s, center || reverse);
+      if (tool === "guide") {
+        area.x = b.x;
+        area.y = b.y;
+        area.h = 1;
+        area.w = b.w * (reverse ? 1 - rewind : grow);
+      }
+      const dimensions =
+        tool === "fit" ||
+        tool === "frame" ||
+        el.matches(".orbit-actions a,.closing-mail,.archive-tools > *");
+      outline(lead, area, dimensions);
+      lead.frame.toggleAttribute("data-snap", s > 0.97 && dimensions);
+      lead.frame.style.setProperty(
+        "--draft",
+        String(reverse ? rewind : 1 - grow),
+      );
+      for (let i = 0; i < hands.length; i++) {
+        const dest = corner(area, i);
+        hands[i].arrow.toggleAttribute("data-drag", !reverse && p < 0.38);
+        point(hands[i], dest.x, dest.y);
+      }
+      if (tool === "fit" || tool === "place") {
+        if (!el.dataset.fitting) {
+          delete el.dataset.staged;
+          el.dataset.fitting = center || reverse ? "center" : "corner";
+        }
+        el.style.setProperty("--build-fraction", String(s));
+      }
+    }
+    if (p >= 1) release(edit, now);
+  }
+
+  function draw(now: number) {
+    raf = 0;
+    for (const edit of edits.values()) render(edit, now);
+    let resting = false;
+    for (const hand of crew) {
+      if (!hand.rest) continue;
+      const { from, to, start } = hand.rest;
+      const t = (now - start) / 690;
+      glide(hand, from, to, t);
+      if (t >= 1) {
+        hand.rest = undefined;
+        hand.arrow.dataset.idle = "";
+      } else resting = true;
+    }
+    if (edits.size || resting) schedule();
+    else if (waiting.size) enter();
+  }
+
+  function runOpening(reverse = false) {
+    finish();
+    if (!reverse) {
+      crew.forEach((hand, i) => {
+        const angle = i * 2.39996;
+        const radius = 13 + i * (innerWidth < 650 ? 1.2 : 1.9);
+        point(
+          hand,
+          innerWidth * 0.5 + Math.sin(angle) * radius,
+          innerHeight * 0.47 + Math.cos(angle) * radius,
+        );
+      });
+    }
+    for (const plan of opening) {
+      document.querySelectorAll<HTMLElement>(plan.selector).forEach((el, i) => {
+        if (
+          reverse &&
+          (el.closest(".site-header,.agent-launch") ||
+            el.matches(".specialties"))
+        )
+          return;
+        assign(el, plan, reverse, true, i);
+      });
+    }
+  }
+
+  // One observer for all visible layers. Browser clipping excludes off-screen
+  // carousel slides. A real viewport exit re-arms a layer for the return trip.
+  function enter() {
+    if (!enabled || !waiting.size) return;
+    if ([...edits.values()].some((e) => e.opening && !e.reverse)) return;
+    let order = 0;
+    for (const el of waiting) {
+      const plan = plans.get(el);
+      if (!el.isConnected || !plan) {
+        waiting.delete(el);
+        continue;
+      }
+      const r = el.getBoundingClientRect();
+      if (r.top >= innerHeight - 6 || r.bottom <= 62) continue;
+      if (ascending && r.top < 55 && r.height < innerHeight * 0.85) continue;
+      waiting.delete(el);
+      if (el.matches(".orbit h1")) {
+        if (ascending) runOpening(true);
+        continue;
+      }
+      if (el.closest("dialog") || el.contains(document.activeElement)) continue;
+      if (el.closest(".preview-track") && performance.now() < browsingUntil)
+        continue;
+      if (
+        el.closest(".preview-row") &&
+        document.activeElement?.closest(".filters,.archive-tools")
+      )
+        continue;
+      assign(el, plan, ascending, false, order++);
+    }
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!enabled) return;
+      for (const { target, isIntersecting } of entries) {
+        const el = target as HTMLElement;
+        if (isIntersecting) waiting.add(el);
+        else waiting.delete(el);
+      }
+      enter();
+    },
+    { rootMargin: "-54px 0px 0px" },
+  );
+  function register(root: Element | Document) {
+    for (const plan of sections)
+      root.querySelectorAll<HTMLElement>(plan.selector).forEach((el) => {
+        if (plans.has(el) || el.closest("dialog")) return;
+        plans.set(el, plan);
+        observer.observe(el);
+      });
+  }
+  const heading = document.querySelector<HTMLElement>(".orbit h1")!;
+  function sync() {
+    const play = !motion.matches && study.dataset.playing === "true";
+    if (play === enabled) return;
+    enabled = play;
+    if (!play) {
+      finish();
+      observer.disconnect();
+      waiting.clear();
+      plans.clear();
+      cancelAnimationFrame(raf);
+      raf = 0;
+      for (const c of crew) {
+        c.rest = undefined;
+        delete c.arrow.dataset.parked;
+        c.arrow.dataset.idle = "";
+      }
+      delete layer.dataset.ready;
+      return;
+    }
+    layer.dataset.ready = "true";
+    layer.dataset.started = "true";
+    if (!opened && scrollY < 50 && (!location.hash || location.hash === "#top"))
+      runOpening();
+    opened = true;
+    plans.set(heading, opening[0]);
+    observer.observe(heading);
+    register(document);
+  }
+  function replay() {
+    if (!enabled) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    ascending = false;
+    lastY = 0;
+    runOpening();
+  }
+  function scroll() {
+    if (!enabled) return;
+    const delta = scrollY - lastY;
+    if (delta) ascending = delta < 0;
+    lastY = scrollY;
+    if (Math.abs(delta) > innerHeight * 0.6) finish();
+    const now = performance.now();
+    for (const edit of edits.values()) {
+      if (edit.opening && !edit.reverse && scrollY > innerHeight * 0.23)
+        release(edit, now);
+    }
+    enter();
+  }
+  function interact(e: Event) {
+    if (!enabled || !(e.target instanceof Element)) return;
+    const root = e.target.closest(
+      "section,.site-footer,.site-header,.agent-launch",
+    );
+    if (
+      root &&
+      (e.type === "focusin" ||
+        e.target.closest(
+          "a,button,select,summary,input,textarea,.preview-track,.sculpture",
+        ))
+    ) {
+      if (e.target.closest(".preview-row"))
+        browsingUntil = performance.now() + 350;
+      finish(root);
+      for (const el of waiting) if (root.contains(el)) waiting.delete(el);
+    }
+  }
+  function browse(event: Event) {
+    const track = event.target;
+    if (
+      !enabled ||
+      !(track instanceof HTMLElement) ||
+      !track.matches(".preview-track")
+    )
+      return;
+    browsingUntil = performance.now() + 350;
+    finish(track);
+    clearTimeout(swipeTimer);
+    swipeTimer = window.setTimeout(() => {
+      if (
+        !enabled ||
+        !track.isConnected ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      const bounds = track.getBoundingClientRect();
+      const guide: Layer = {
+        selector: "",
+        tool: "frame",
+        handles: 2,
+        duration: 620,
+      };
+      for (const child of track.children) {
+        const r = child.getBoundingClientRect();
+        if (r.left < bounds.left - 2 || r.right > bounds.right + 2) continue;
+        assign(child as HTMLElement, guide, false);
+      }
+    }, 155);
+  }
+  const archive = document.querySelector("#projects .container");
+  const replacement = new MutationObserver(() => {
+    if (!enabled || !archive) return;
+    for (const el of plans.keys())
+      if (!el.isConnected) {
+        plans.delete(el);
+        observer.unobserve(el);
+        waiting.delete(el);
+      }
+    register(archive);
+  });
+  if (archive) replacement.observe(archive, { childList: true });
+  const monitor = new MutationObserver(sync);
+  monitor.observe(study, {
+    attributes: true,
+    attributeFilter: ["data-playing"],
+  });
+  let width = innerWidth;
+  function resize() {
+    if (width !== innerWidth || width > 800) finish();
+    width = innerWidth;
+  }
+  const button = study.querySelector(".replay-build");
+  button?.addEventListener("click", replay);
+  window.addEventListener("resize", resize);
+  window.addEventListener("scroll", scroll, { passive: true });
+  document.addEventListener("scroll", browse, true);
+  document.addEventListener("pointerdown", interact);
+  document.addEventListener("focusin", interact);
+  motion.addEventListener("change", sync);
+  sync();
+  return () => {
+    enabled = false;
+    finish();
+    cancelAnimationFrame(raf);
+    clearTimeout(swipeTimer);
+    observer.disconnect();
+    monitor.disconnect();
+    replacement.disconnect();
+    button?.removeEventListener("click", replay);
+    window.removeEventListener("resize", resize);
+    window.removeEventListener("scroll", scroll);
+    document.removeEventListener("scroll", browse, true);
+    document.removeEventListener("pointerdown", interact);
+    document.removeEventListener("focusin", interact);
+    motion.removeEventListener("change", sync);
+    delete layer.dataset.started;
+    delete layer.dataset.ready;
+    if (ink) CSS.highlights.delete("pending-ink");
+  };
 }
 
 export function CursorCrew() {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const layer = ref.current!;
-    const study = document.querySelector(".sculpture")!;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const hidden =
-      typeof Highlight !== "undefined" && typeof Intl.Segmenter !== "undefined"
-        ? new Highlight()
-        : undefined;
-    if (hidden) CSS.highlights.set("pending-ink", hidden);
-    const editors: Editor[] = colors.map((color, i) => ({
-      color,
-      pointer: layer.querySelectorAll<SVGSVGElement>(".crew-pointer")[i],
-      frame: layer.querySelectorAll<HTMLDivElement>(".crew-frame")[i],
-      caret: layer.querySelectorAll<HTMLDivElement>(".crew-caret")[i],
-      guide: layer.querySelectorAll<SVGPathElement>(".crew-guide path")[i],
-      point: {
-        x: innerWidth * 0.5 + Math.sin(i * 4) * 48,
-        y: innerHeight * 0.45 + Math.cos(i * 4) * 35,
-      },
-      queue: [],
-    }));
-    let enabled = false,
-      opened = false,
-      raf = 0;
-    const waiting = new Set<HTMLElement>();
-    const visited = new WeakSet<HTMLElement>();
-    let lastY = scrollY;
-    let goingBack = false;
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(draw);
-    };
-
-    function movePointer(editor: Editor, point: Point) {
-      editor.point = point;
-      move(editor.pointer, point.x, point.y);
-    }
-    function glide(editor: Editor, from: Point, to: Point, t: number) {
-      const p = ease(clamp(t));
-      const curve = Math.sin(p * Math.PI) * 0.14;
-      const dx = to.x - from.x,
-        dy = to.y - from.y;
-      movePointer(editor, {
-        x: from.x + p * dx - curve * dy,
-        y: from.y + p * dy + curve * dx,
-      });
-    }
-    function park(editor: Editor, i: number, now: number, nearby = false) {
-      const [u, v] = margins[i];
-      const to = {
-        x:
-          innerWidth < 980
-            ? u < 0.5
-              ? 3 + u * 90
-              : innerWidth - 15 - (1 - u) * 76
-            : u * innerWidth,
-        y: innerHeight * v,
-      };
-      if (nearby) {
-        to.x = editor.point.x > innerWidth / 2 ? innerWidth - 20 : 6;
-        to.y = Math.min(innerHeight * 0.8, Math.max(105, editor.point.y + 38));
-      }
-      editor.rest = { from: editor.point, to, start: now + 90 + i * 27 };
-    }
-    function clean(editor: Editor) {
-      editor.frame.hidden = editor.caret.hidden = true;
-      delete editor.pointer.dataset.drag;
-      delete editor.caret.dataset.undo;
-      delete editor.frame.dataset.snap;
-      editor.guide.removeAttribute("d");
-    }
-    function settle() {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      editors.forEach((editor, i) => {
-        editor.queue.forEach(release);
-        editor.queue = [];
-        clean(editor);
-        park(editor, i, performance.now());
-      });
-      if (enabled) schedule();
-    }
-    function measure(task: Task) {
-      const el = task.element;
-      let rect = el.getBoundingClientRect();
-      if (task.mode === "write") {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const text = range.getBoundingClientRect();
-        if (text.width) rect = text;
-      }
-      const padding = task.mode === "write" ? 3 : 0;
-      return {
-        x: rect.left - padding,
-        y: rect.top - padding + (task.fixed ? 0 : scrollY),
-        w: rect.width + 2 * padding,
-        h: rect.height + 2 * padding,
-      };
-    }
-    function outline(editor: Editor, box: Rect, sizing: boolean) {
-      const { frame } = editor;
-      frame.hidden = false;
-      move(frame, box.x, box.y);
-      frame.style.width = box.w + "px";
-      frame.style.height = box.h + "px";
-      if (sizing && box.w > 74)
-        frame.dataset.size = Math.round(box.w) + " × " + Math.round(box.h);
-      else delete frame.dataset.size;
-    }
-    function render(editor: Editor, task: Task, now: number) {
-      const { element: el, mode, duration, travel } = task;
-      const age = now - task.start;
-      if (age < 0) return;
-      const preview = el.matches(".sculpture");
-      const write = mode === "write";
-      task.from ??= editor.point;
-      task.box ??= measure(task);
-      const box = { ...task.box, y: task.box.y - (task.fixed ? 0 : scrollY) };
-      const { x, y, w, h } = box;
-      const start =
-        task.reverse && (write || mode === "guide")
-          ? { x: x + w, y: write ? y + h * 0.8 : y }
-          : { x, y: mode === "guide" ? y + Math.min(h, 52) : y };
-      if (age < travel) {
-        glide(editor, task.from, start, age / travel);
-        return;
-      }
-      const p = clamp((age - travel) / duration);
-      if (write && hidden) {
-        if (!task.ink) task.ink = prepareText(el, hidden);
-        delete el.dataset.staged;
-        const tip = task.ink?.update(p, task.reverse);
-        editor.caret.toggleAttribute("data-undo", task.reverse && p < 0.49);
-        if (tip) {
-          const ch = tip.height * 0.78;
-          editor.caret.hidden = false;
-          editor.caret.style.height = ch + "px";
-          editor.caret.style.background = editor.color;
-          move(editor.caret, tip.x, tip.top + tip.height * 0.1);
-          movePointer(editor, { x: tip.x + 4, y: tip.top + tip.height * 0.83 });
-          if (el.matches("h1,h2")) outline(editor, box, false);
-        }
-      } else if (mode === "guide") {
-        // Trace the top edge as a designer would with a pen tool. The
-        // pointer and the line share one path, including the rounded corner.
-        const height = Math.min(52, h);
-        const radius = Math.min(14, height / 2, w / 2);
-        const path = editor.guide;
-        if (!path.hasAttribute("d")) {
-          path.setAttribute(
-            "d",
-            `M0 ${height} V${radius} Q0 0 ${radius} 0 H${w}`,
-          );
-        }
-        move(path, x, y);
-        const length = path.getTotalLength();
-        const progress = ease(clamp(p / 0.9));
-        const extent = length * (task.reverse ? 1 - progress : progress);
-        path.style.strokeDasharray = `${extent} ${length + 1}`;
-        const tip = path.getPointAtLength(extent);
-        movePointer(editor, { x: x + tip.x, y: y + tip.y });
-      } else if (mode === "fit") {
-        // Draw a frame, size the real preview from its corner, then hold
-        // the snapped selection for a beat before picking up the next one.
-        const scale = ease(clamp(p / 0.84));
-        const area = { x, y, w: w * scale, h: h * scale };
-        outline(editor, area, true);
-        editor.frame.toggleAttribute("data-snap", scale > 0.98);
-        movePointer(editor, { x: x + area.w, y: y + area.h });
-        if (scale < 0.34) {
-          editor.pointer.dataset.drag = "";
-        } else {
-          delete editor.pointer.dataset.drag;
-          delete el.dataset.staged;
-          if (!el.hasAttribute("data-fitting")) el.dataset.fitting = "";
-          el.style.scale = String(scale);
-        }
-      } else {
-        // The same pointer pulls the opposite handle, then nudges the item
-        // into its final position before moving to its next assignment.
-        const sizing = p < 0.68;
-        const amount = ease(clamp(p / 0.68));
-        const drift = 1 - ease(clamp((p - 0.68) / 0.32));
-        const dx = sizing ? 0 : -9 * drift,
-          dy = sizing ? 0 : 7 * drift;
-        const area = {
-          x: x + dx,
-          y: y + dy,
-          w: Math.max(1, w * amount),
-          h: Math.max(1, h * amount),
-        };
-        outline(editor, area, sizing || preview);
-        if (sizing) editor.pointer.dataset.drag = "";
-        else {
-          delete editor.pointer.dataset.drag;
-          delete el.dataset.staged;
-          el.style.translate = dx + "px " + dy + "px";
-        }
-        movePointer(editor, { x: area.x + area.w, y: area.y + area.h });
-      }
-      if (p === 1 || !el.isConnected) {
-        release(task);
-        clean(editor);
-        editor.queue.shift();
-        if (!editor.queue.length) {
-          park(editor, editors.indexOf(editor), now, !task.intro);
-        }
-      }
-    }
-    function draw(now: number) {
-      raf = 0;
-      let busy = false;
-      for (const editor of editors) {
-        const task = editor.queue[0];
-        if (task) {
-          busy = true;
-          render(editor, task, now);
-        } else if (editor.rest) {
-          const { from, to, start } = editor.rest;
-          glide(editor, from, to, (now - start) / 700);
-          if (now >= start + 700) {
-            editor.rest = undefined;
-            editor.pointer.dataset.idle = "";
-          } else busy = true;
-        }
-      }
-      if (waiting.size && !busy) enter();
-      if (busy) schedule();
-    }
-    function assign(
-      editor: Editor,
-      element: HTMLElement,
-      mode: Mode,
-      start: number,
-      duration: number,
-      intro = false,
-      reverse = false,
-    ) {
-      const rect = element.getBoundingClientRect();
-      if (
-        !rect.width ||
-        !rect.height ||
-        rect.bottom <= 0 ||
-        rect.top >= innerHeight
-      )
-        return;
-      const fixed = !!element.closest(".site-header,.agent-launch");
-      const travel = intro ? 310 : 280;
-      const previous = editor.queue.at(-1);
-      if (!intro && previous) {
-        start = Math.max(
-          start,
-          previous.start + previous.duration + previous.travel + 40,
-        );
-      }
-      // Queued secondary edits should not leave holes while waiting.
-      if (
-        !reverse &&
-        mode !== "guide" &&
-        (intro || mode === "fit" || !previous)
-      ) {
-        element.dataset.staged = mode;
-      }
-      delete editor.pointer.dataset.idle;
-      editor.rest = undefined;
-      editor.queue.push({
-        element,
-        mode,
-        start,
-        duration,
-        fixed,
-        intro,
-        reverse,
-        travel,
-      });
-      schedule();
-    }
-
-    function edit(el: HTMLElement, mode: Mode, reverse: boolean, delay = 0) {
-      const rect = el.getBoundingClientRect();
-      const now = performance.now();
-      const write = mode === "write";
-      const duration = write
-        ? reverse
-          ? 1070
-          : Math.min(1260, Math.max(480, (el.textContent?.length ?? 0) * 51))
-        : mode === "guide"
-          ? Math.min(940, Math.max(480, rect.width * 1.35))
-          : mode === "fit"
-            ? rect.width > 510
-              ? 960
-              : innerWidth <= 760
-                ? 790
-                : 580
-            : 520;
-      // A dedicated writer and designer keep the project area calm.
-      // Outside the galleries, use a third cursor to share consecutive cards.
-      const inGallery = !!el.closest("#live,#projects,#github");
-      const pool = inGallery
-        ? [editors[write ? 0 : 4]]
-        : innerWidth < 760
-          ? [editors[0], editors[4]]
-          : [editors[0], editors[4], editors[2]];
-      const cost = (editor: Editor) => {
-        const last = editor.queue.at(-1);
-        if (last) return 1800 + last.start + last.travel + last.duration - now;
-        const x = reverse ? rect.right : rect.left;
-        return Math.hypot(editor.point.x - x, editor.point.y - rect.top);
-      };
-      const editor = pool.reduce((best, e) =>
-        cost(e) < cost(best) ? e : best,
-      );
-      assign(editor, el, mode, now + delay, duration, false, reverse);
-    }
-
-    function build(target: HTMLElement, reverse: boolean) {
-      if (target.matches("h1,h2,.footer-name,.closing-note")) {
-        edit(target, "write", reverse);
-      } else if (target.matches(".preview-row")) {
-        const track = target.querySelector<HTMLElement>(".preview-track")!;
-        const bounds = track.getBoundingClientRect();
-        const cards = [...track.children].filter((item) => {
-          const rect = item.getBoundingClientRect();
-          return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
-        });
-        const title = cards[0]?.querySelector<HTMLElement>("h3");
-        if (title && !reverse) edit(title, "write", false, 380);
-        for (const item of cards) {
-          const cover = item.querySelector<HTMLElement>(
-            ".work-preview,.repo-shot",
-          );
-          if (cover) {
-            edit(cover, reverse ? "guide" : "fit", reverse, 60);
-            if (reverse) break;
-          }
-        }
-      } else if (target.matches(".reel-frame,.avatar,.portrait")) {
-        edit(target, reverse ? "guide" : "fit", reverse, 70);
-      } else if (target.matches(".closing-mail,.closing-links")) {
-        edit(target, reverse ? "guide" : "place", reverse, 210);
-      } else {
-        const label = target.querySelector<HTMLElement>("h3,.label,dd,strong");
-        if (reverse) {
-          edit(target, "guide", true);
-          return;
-        }
-        if (label) edit(label, "write", false);
-        if (
-          !label ||
-          target.matches(
-            ".journey-card,.experiments article,.vp-stats,.vp-quicklinks",
-          )
-        ) {
-          edit(target, "guide", reverse, 80);
-        }
-      }
-    }
-
-    // Keep targets observed. Leaving the viewport re-arms them, while
-    // scrolling within the same section never restarts its animation.
-    function enter() {
-      if (!enabled) return;
-      for (const el of waiting) {
-        if (!el.isConnected) {
-          waiting.delete(el);
-          continue;
-        }
-        const rect = el.getBoundingClientRect();
-        if (rect.bottom < 100 || rect.top >= innerHeight - 12) continue;
-        if (el.matches(".preview-row") && rect.top > innerHeight - 104)
-          continue;
-        if (editors.some((e) => e.queue.some((t) => t.intro))) continue;
-        if (rect.top < 55 && goingBack) continue;
-        waiting.delete(el);
-        if (el.matches("h1") && !goingBack) continue;
-        if (
-          el.matches(".preview-row") &&
-          document.activeElement?.closest(".archive-tools,.filters")
-        )
-          continue;
-        if (
-          !rect.width ||
-          !rect.height ||
-          (el.contains(document.activeElement) && !el.matches(".preview-row"))
-        )
-          continue;
-        if (editors.some((e) => e.queue.some((t) => el.contains(t.element))))
-          continue;
-        const reverse = goingBack && (visited.has(el) || el.matches("h1,h2"));
-        visited.add(el);
-        build(el, reverse);
-      }
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!enabled) return;
-        for (const entry of entries) {
-          const el = entry.target as HTMLElement;
-          if (entry.isIntersecting) waiting.add(el);
-          else waiting.delete(el);
-        }
-        enter();
-      },
-      { rootMargin: "-50px 0px 0px" },
-    );
-
-    function observeTargets() {
-      document.querySelectorAll<HTMLElement>(targets).forEach((el) => {
-        if (!el.closest("dialog")) observer.observe(el);
-      });
-    }
-
-    function runIntro(now: number) {
-      intro.forEach((steps, i) => {
-        for (const [selector, mode, delay, duration] of steps) {
-          const element = document.querySelector<HTMLElement>(selector);
-          if (element)
-            assign(editors[i], element, mode, now + delay, duration, true);
-        }
-      });
-    }
-    const replay = study.querySelector(".replay-build");
-    const replayIntro = () => {
-      if (!enabled) return;
-      settle();
-      window.scrollTo({ top: 0, behavior: "instant" });
-      lastY = 0;
-      goingBack = false;
-      runIntro(performance.now());
-    };
-    replay?.addEventListener("click", replayIntro);
-    function sync() {
-      enabled =
-        !motion.matches && study.getAttribute("data-playing") === "true";
-      if (!enabled) {
-        observer.disconnect();
-        waiting.clear();
-        delete layer.dataset.ready;
-        settle();
-        return;
-      }
-      const now = performance.now();
-      const fallback = document
-        .querySelector(".orbit-grid")
-        ?.getAnimations()
-        .find(
-          (a) => a instanceof CSSAnimation && a.animationName === "orbit-enter",
-        );
-      const initialView =
-        !opened && scrollY < 50 && (!location.hash || location.hash === "#top");
-      const startAtTop =
-        initialView && fallback && Number(fallback.currentTime) < 900;
-      opened = true;
-      layer.dataset.ready = "true";
-      layer.dataset.started = "true";
-      editors.forEach((editor, i) => {
-        if (!editor.pointer.style.transform) {
-          if (
-            !startAtTop ||
-            i === 6 ||
-            i === 7 ||
-            (i === 4 && innerWidth <= 1080)
-          ) {
-            park(editor, i, now);
-            movePointer(editor, editor.rest!.to);
-          } else movePointer(editor, editor.point);
-        }
-      });
-      if (startAtTop) runIntro(now);
-      editors.forEach((editor, i) => {
-        if (!editor.queue.length) park(editor, i, now);
-      });
-      const heading = document.querySelector<HTMLElement>(".orbit h1")!;
-      visited.add(heading);
-      // Slow hydration may find the complete hero already painted.
-      // Make a short revision instead of blanking the finished content.
-      if (initialView && !startAtTop) {
-        edit(heading, "write", true);
-        edit(study as HTMLElement, "guide", false, 80);
-      }
-      observeTargets();
-      schedule();
-    }
-
-    // Give control back immediately on a swipe, key press, search, or
-    // anchor jump. Never leave an unfinished selection on a moving row.
-    function finishScrollEdits(onlyOffscreen = false) {
-      for (const editor of editors) {
-        const { queue } = editor;
-        if (!queue.length || queue[0].intro) continue;
-        const previous = queue[0];
-        while (queue.length) {
-          if (onlyOffscreen) {
-            const rect = queue[0].element.getBoundingClientRect();
-            if (
-              queue[0].element.isConnected &&
-              rect.bottom >= 60 &&
-              rect.top < innerHeight
-            )
-              break;
-          }
-          release(queue.shift()!);
-        }
-        if (previous === queue[0]) continue;
-        clean(editor);
-        const now = performance.now();
-        if (!queue.length) {
-          park(editor, editors.indexOf(editor), now, true);
-        } else {
-          // A jump can skip Live sites but still land on Selected work.
-          // Start the first visible edit now and preserve the gaps after it.
-          const delta = now - queue[0].start;
-          for (const task of queue) task.start += delta;
-        }
-      }
-    }
-    // A browse gesture gets one small alignment stroke after snapping,
-    // without hiding the image a visitor has just asked to see.
-    let swipeTimer = 0;
-    const scrollRow = (event: Event) => {
-      const track = event.target;
-      if (
-        !enabled ||
-        !(track instanceof HTMLElement) ||
-        !track.matches(".preview-track")
-      )
-        return;
-      finishScrollEdits();
-      clearTimeout(swipeTimer);
-      swipeTimer = window.setTimeout(() => {
-        if (
-          !enabled ||
-          !track.isConnected ||
-          document.querySelector("dialog[open]")
-        )
-          return;
-        const left = track.getBoundingClientRect().left;
-        const active = [...track.children].find(
-          (child) => Math.abs(child.getBoundingClientRect().left - left) < 3,
-        );
-        const item = active?.querySelector<HTMLElement>(
-          ".work-preview,.repo-shot",
-        );
-        if (item) edit(item, "guide", false);
-      }, 160);
-    };
-    // Filtering replaces the row, so register its new DOM node. Never
-    // restart the entrance while the visitor is typing into search.
-    let currentRow = document.querySelector("#projects .preview-row");
-    const replacement = new MutationObserver(() => {
-      if (currentRow) {
-        observer.unobserve(currentRow);
-        waiting.delete(currentRow as HTMLElement);
-      }
-      const row = document.querySelector<HTMLElement>("#projects .preview-row");
-      currentRow = row;
-      if (!row || !enabled) return;
-      visited.add(row);
-      observer.observe(row);
-    });
-    const archive = document.querySelector("#projects .container");
-    if (archive) replacement.observe(archive, { childList: true });
-    const monitor = new MutationObserver(sync);
-    monitor.observe(study, {
-      attributes: true,
-      attributeFilter: ["data-playing"],
-    });
-    let width = innerWidth;
-    const resize = () => {
-      if (width !== innerWidth || width > 800) settle();
-      width = innerWidth;
-    };
-    // Keyboard and pointer input always take priority over the presentation.
-    const interact = (event: Event) => {
-      clearTimeout(swipeTimer);
-      if (
-        event.target instanceof Element &&
-        event.target.closest(
-          ".portfolio-work :is(a,button,input,select,.preview-track,.reel-frame)",
-        )
-      ) {
-        finishScrollEdits();
-        return;
-      }
-      if (
-        event.target instanceof Element &&
-        event.target.closest("[data-staged],[data-writing]")
-      )
-        settle();
-    };
-    const scroll = () => {
-      if (Math.abs(scrollY - lastY) > innerHeight * 0.55) finishScrollEdits();
-      if (scrollY !== lastY) goingBack = scrollY < lastY;
-      lastY = scrollY;
-      finishScrollEdits(true);
-      if (
-        enabled &&
-        scrollY > innerHeight * 0.3 &&
-        editors.some((editor) => editor.queue.some((task) => task.intro))
-      )
-        settle();
-      enter();
-    };
-    sync();
-    window.addEventListener("resize", resize);
-    window.addEventListener("scroll", scroll, { passive: true });
-    document.addEventListener("scroll", scrollRow, true);
-    document.addEventListener("focusin", interact);
-    document.addEventListener("pointerdown", interact);
-    motion.addEventListener("change", sync);
-    return () => {
-      enabled = false;
-      replay?.removeEventListener("click", replayIntro);
-      delete layer.dataset.started;
-      delete layer.dataset.ready;
-      settle();
-      monitor.disconnect();
-      replacement.disconnect();
-      clearTimeout(swipeTimer);
-      waiting.clear();
-      document.removeEventListener("scroll", scrollRow, true);
-      observer.disconnect();
-      if (hidden) CSS.highlights.delete("pending-ink");
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", scroll);
-      document.removeEventListener("focusin", interact);
-      document.removeEventListener("pointerdown", interact);
-      motion.removeEventListener("change", sync);
-    };
-  }, []);
+  useEffect(() => mount(ref.current!), []);
   return (
     <div className="cursor-crew" ref={ref} aria-hidden="true">
-      {colors.map((c) => (
-        <div key={c}>
+      {slots.map((c, i) => (
+        <div key={i}>
           <div className="crew-frame" hidden>
             <i />
             <i />
@@ -825,15 +632,12 @@ export function CursorCrew() {
             <i />
           </div>
           <div className="crew-caret" hidden />
-          <svg className="crew-guide" overflow="visible" width="1" height="1">
-            <path
-              fill="none"
-              stroke={c}
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
-          <svg className="crew-pointer" viewBox="0 0 18 21" overflow="visible">
+          <svg
+            className="crew-pointer"
+            data-idle=""
+            viewBox="0 0 18 21"
+            overflow="visible"
+          >
             <path
               className="arrow-tool"
               fill={c}
