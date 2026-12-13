@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { opening, sections, type Layer, type Tool } from "./buildTargets";
+import { selectionCanvas } from "./selectionCanvas";
 import { textRun } from "./cursorText";
 
 const palette = [
@@ -28,6 +29,8 @@ type Cursor = {
   point: Point;
   from: Point;
   active: boolean;
+  drag: boolean;
+  onCanvas: boolean;
   rest?: { to: Point; start: number; from: Point };
 };
 type Edit = {
@@ -42,7 +45,6 @@ type Edit = {
   reverse: boolean;
   originY: number;
   restoreAt?: number;
-  opening: boolean;
   text?: ReturnType<typeof textRun>;
 };
 function move(node: SVGElement | HTMLElement, x: number, y: number) {
@@ -50,7 +52,7 @@ function move(node: SVGElement | HTMLElement, x: number, y: number) {
 }
 function point(c: Cursor, x: number, y: number) {
   c.point = { x, y };
-  move(c.arrow, x, y);
+  if (!c.onCanvas) move(c.arrow, x, y);
 }
 function glide(c: Cursor, from: Point, to: Point, amount: number) {
   const t = ease(clamp(amount)),
@@ -123,7 +125,8 @@ function mount(layer: HTMLDivElement) {
   // Read geometry once before moving any cursors. Reading scrollY after
   // resizing another selection forces synchronous layout in Chromium.
   let viewY = scrollY, viewH = innerHeight, viewW = innerWidth;
-  let lastDraw = 0, lastScroll = 0, settleTimer = 0, coasting = false;
+  let lastDraw = 0, lastScroll = 0, speed = 0;
+  let checkEntries = false;
   const study = document.querySelector<HTMLElement>(".sculpture")!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const ink =
@@ -131,14 +134,17 @@ function mount(layer: HTMLDivElement) {
       ? new Highlight()
       : undefined;
   if (ink) CSS.highlights.set("pending-ink", ink);
-  const crew: Cursor[] = Array.from(layer.children, (node, id) => {
+  const nodes = Array.from(layer.children);
+  const surface = compact ? selectionCanvas(layer) : undefined;
+  const crew: Cursor[] = nodes.map((node, id) => {
     const angle = id * 2.39996;
     const initial = {
       x: viewW * 0.5 + Math.sin(angle) * (18 + id),
       y: viewH * 0.48 + Math.cos(angle) * (18 + id),
     };
     const arrow = node.querySelector<SVGSVGElement>(".crew-pointer")!;
-    move(arrow, initial.x, initial.y);
+    if (surface) arrow.style.display = "none";
+    else move(arrow, initial.x, initial.y);
     return {
       id,
       color: slots[id],
@@ -148,6 +154,8 @@ function mount(layer: HTMLDivElement) {
       point: initial,
       from: initial,
       active: false,
+      drag: false,
+      onCanvas: !!surface,
     };
   });
   let enabled = false,
@@ -168,9 +176,10 @@ function mount(layer: HTMLDivElement) {
   };
 
   function dock(c: Cursor, now: number) {
-    c.frame.hidden = c.caret.hidden = true;
+    if (!surface) c.frame.hidden = c.caret.hidden = true;
     delete c.caret.dataset.undo;
-    delete c.arrow.dataset.drag;
+    c.drag = false;
+    if (!surface) delete c.arrow.dataset.drag;
     delete c.arrow.dataset.job;
     delete c.arrow.dataset.reverse;
     c.active = false;
@@ -206,12 +215,13 @@ function mount(layer: HTMLDivElement) {
     el.style.removeProperty("--build-fraction");
     for (const c of edit.hands) dock(c, now);
     edits.delete(el);
+    if (waiting.size) checkEntries = true;
   }
   function finish(scope?: Element) {
     const now = performance.now();
     for (const edit of edits.values())
       if (!scope || scope.contains(edit.el)) release(edit, now);
-    if (enabled && !coasting) schedule();
+    if (enabled) schedule();
   }
   function assign(
     el: HTMLElement,
@@ -223,7 +233,7 @@ function mount(layer: HTMLDivElement) {
   ) {
     if (edits.has(el) || !el.isConnected) return;
     const free = crew.filter((c) => !c.active);
-    if (!free.length || (compact && !intro && crew.length - free.length >= 7)) return;
+    if (!free.length) return;
     let { tool } = plan;
     const r = measure(el, tool);
     const fixed = !!el.closest(".site-header,.agent-launch");
@@ -245,8 +255,7 @@ function mount(layer: HTMLDivElement) {
       w: r.width,
       h: r.height,
     };
-    const available = compact && !intro ? 7 - (crew.length - free.length) : free.length;
-    const count = Math.min(plan.handles, available);
+    const count = Math.min(plan.handles, free.length);
     const hands: Cursor[] = [];
     for (let i = 0; i < count; i++) {
       const goal = corner({ ...box, y: r.top }, i);
@@ -270,7 +279,12 @@ function mount(layer: HTMLDivElement) {
       (tool === "write"
         ? Math.min(2070, 770 + length * 27)
         : 960 + ((id * 53) % 475));
-    const start = performance.now() + (reverse ? delay * 0.24 : delay);
+    // Get to the target earlier on a swipe so there's time for the edit
+    // itself while the target is still on screen. Never cancel on velocity.
+    const now = performance.now();
+    const pace = compact && !intro && now - lastScroll < 110
+      ? clamp((speed - 0.25) / 1.2) : 0;
+    const start = now + (reverse ? delay * 0.24 : delay) * (1 - pace * 0.9);
     // Complete all text and layout measurements before changing the DOM.
     const stage = () => {
       for (const c of hands) {
@@ -279,6 +293,7 @@ function mount(layer: HTMLDivElement) {
         delete c.arrow.dataset.idle;
         c.arrow.dataset.job = tool;
         c.arrow.toggleAttribute("data-reverse", reverse);
+        if (surface) continue;
         delete c.frame.dataset.snap;
         c.frame.dataset.tool = tool;
         c.frame.toggleAttribute("data-reverse", reverse);
@@ -296,10 +311,9 @@ function mount(layer: HTMLDivElement) {
       tool,
       start,
       originY: viewY,
-      flight: reverse ? 165 + (id % 5) * 16 : flight,
-      duration,
+      flight: (reverse ? 165 + (id % 5) * 16 : flight) * (1 - pace * 0.65),
+      duration: duration * (1 - pace * 0.64),
       reverse,
-      opening: intro,
       fixed,
       text,
     });
@@ -330,6 +344,7 @@ function mount(layer: HTMLDivElement) {
       return;
     }
     const center = hands.length > 1;
+    if (age < 0) return;
     if (age < flight) {
       const letter = reverse ? text?.end : text?.start;
       const initial = rectAt(b, reverse ? 1 : center ? 0.14 : 0, center);
@@ -354,16 +369,19 @@ function mount(layer: HTMLDivElement) {
       }
       const x = b.x + tip.x,
         y = b.y + tip.y;
-      if (lead.caret.hidden) lead.caret.hidden = false;
-      lead.caret.style.height = tip.h * 0.81 + "px";
-      lead.caret.style.background = lead.color;
-      lead.caret.toggleAttribute(
-        "data-undo",
-        reverse && p < 0.5 && el.matches("h1,h2"),
-      );
-      move(lead.caret, x, y + tip.h * 0.09);
+      const undo = reverse && p < 0.5 && el.matches("h1,h2");
+      if (surface) {
+        surface.frame(tool, reverse, b.x - 2, b.y - 2, b.w + 4, b.h + 4, lead.color, false);
+        surface.caret(x, y + tip.h * 0.09, tip.h * 0.81, lead.color, undo);
+      } else {
+        if (lead.caret.hidden) lead.caret.hidden = false;
+        lead.caret.style.height = tip.h * 0.81 + "px";
+        lead.caret.style.background = lead.color;
+        lead.caret.toggleAttribute("data-undo", undo);
+        move(lead.caret, x, y + tip.h * 0.09);
+        outline(lead, { x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4 }, false, viewH);
+      }
       point(lead, x + 3, y + tip.h * 0.88);
-      outline(lead, { x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4 }, false, viewH);
     } else {
       // On the way back, take the layer down to its construction lines,
       // then pull its handles back to the final measured size.
@@ -385,19 +403,21 @@ function mount(layer: HTMLDivElement) {
         tool === "fit" ||
         tool === "frame" ||
         el.matches(".orbit-actions a,.closing-mail,.archive-tools > *");
-      outline(lead, area, dimensions && (!compact || s > .97), viewH);
-      if (!compact && reverse && tool === "frame") {
-        lead.frame.style.setProperty("--guide-x", (area.x - b.x) + "px");
-        lead.frame.style.setProperty("--guide-y", (area.y - b.y) + "px");
+      if (surface) {
+        surface.frame(tool, reverse, area.x, area.y, area.w, area.h, lead.color, dimensions && s > .97);
+      } else {
+        outline(lead, area, dimensions, viewH);
+        if (reverse && tool === "frame") {
+          lead.frame.style.setProperty("--guide-x", (area.x - b.x) + "px");
+          lead.frame.style.setProperty("--guide-y", (area.y - b.y) + "px");
+        }
+        lead.frame.toggleAttribute("data-snap", s > 0.97 && dimensions);
+        lead.frame.style.setProperty("--draft", String(reverse ? rewind : 1 - grow));
       }
-      lead.frame.toggleAttribute("data-snap", s > 0.97 && dimensions);
-      if (!compact) lead.frame.style.setProperty(
-        "--draft",
-        String(reverse ? rewind : 1 - grow),
-      );
       for (let i = 0; i < hands.length; i++) {
         const dest = corner(area, i);
-        hands[i].arrow.toggleAttribute("data-drag", reverse ? p > 0.51 && p < 0.81 : p < 0.38);
+        hands[i].drag = reverse ? p > 0.51 && p < 0.81 : p < 0.38;
+        if (!surface) hands[i].arrow.toggleAttribute("data-drag", hands[i].drag);
         point(hands[i], dest.x, dest.y);
       }
       if (tool === "fit" || tool === "place") {
@@ -417,6 +437,11 @@ function mount(layer: HTMLDivElement) {
     lastDraw = now;
     viewY = scrollY;
     viewH = innerHeight;
+    if (checkEntries) {
+      checkEntries = false;
+      enter();
+    }
+    surface?.clear();
     for (const edit of edits.values()) render(edit, now);
     let resting = false;
     for (const hand of crew) {
@@ -429,8 +454,16 @@ function mount(layer: HTMLDivElement) {
         hand.arrow.dataset.idle = "";
       } else resting = true;
     }
-    if (edits.size || resting) schedule();
-    else if (waiting.size) enter();
+    if (surface) {
+      for (const hand of crew) {
+        const alpha = hand.active ? 1 : hand.rest
+          ? 0.68 * clamp((hand.rest.start + 690 - now) / 340) : 0;
+        const opacity = hand.arrow.hasAttribute("data-parked") ? Math.max(0.28, alpha) : alpha;
+        if (opacity) surface.pointer(hand.point.x, hand.point.y, hand.color, hand.drag, opacity);
+      }
+      surface.end();
+    }
+    if (edits.size || resting || checkEntries) schedule();
   }
 
   function runOpening() {
@@ -456,8 +489,7 @@ function mount(layer: HTMLDivElement) {
   // One observer for all visible layers. Browser clipping excludes off-screen
   // carousel slides. A real viewport exit re-arms a layer for the return trip.
   function enter() {
-    if (!enabled || coasting || !waiting.size) return;
-    if ([...edits.values()].some((e) => e.opening && !e.reverse)) return;
+    if (!enabled || !waiting.size) return;
     const batch: Array<() => void> = [];
     let order = 0;
     for (const el of waiting) {
@@ -466,13 +498,19 @@ function mount(layer: HTMLDivElement) {
         waiting.delete(el);
         continue;
       }
+      if (edits.has(el)) {
+        waiting.delete(el);
+        continue;
+      }
+      if (!crew.some(c => !c.active)) break;
       const r = el.getBoundingClientRect();
-      if (r.top >= innerHeight - 6 || r.bottom <= 62) continue;
+      if (r.top >= viewH - 6 || r.bottom <= 62) continue;
       // Start as the leading edge clears the sticky header. Waiting for the
       // whole card used to drop tall previews and partial upward scrolls.
       if (ascending && r.bottom < 62 + Math.min(60, r.height * 0.45)) continue;
       waiting.delete(el);
-      if (el.closest(".orbit") && !ascending) continue;
+      // On short screens the bottom of the hero can enter after the intro.
+      if (el.closest(".orbit") && !ascending && viewY < 1) continue;
       if (el.closest("dialog") || el.contains(document.activeElement)) continue;
       if (el.closest(".preview-track") && performance.now() < browsingUntil)
         continue;
@@ -498,7 +536,8 @@ function mount(layer: HTMLDivElement) {
           waiting.delete(el);
         }
       }
-      enter();
+      checkEntries = true;
+      schedule();
     },
     { rootMargin: "-54px 0px 0px" },
   );
@@ -527,6 +566,7 @@ function mount(layer: HTMLDivElement) {
         delete c.arrow.dataset.parked;
         c.arrow.dataset.idle = "";
       }
+      surface?.clear();
       delete layer.dataset.ready;
       return;
     }
@@ -548,76 +588,42 @@ function mount(layer: HTMLDivElement) {
   }
   function scroll() {
     if (!enabled) return;
-    const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
+    const y = Math.max(0, scrollY);
     const delta = y - lastY;
     if (!delta) return;
-    lastY = viewY = y;
+    lastY = y;
     const now = performance.now();
-    if (compact) {
-      // During a fling keep content readable. The observer retains only
-      // the targets that are still on screen when the gesture settles.
-      const speed = Math.abs(delta) / Math.max(12, Math.min(65, now - lastScroll));
-      lastScroll = now;
-      if (!coasting && speed > .58) {
-        coasting = true;
-        finish();
-        for (const hand of crew) {
-          if (!hand.rest) continue;
-          hand.rest = undefined;
-          hand.arrow.dataset.idle = "";
-        }
-      }
-      if (coasting) {
-        clearTimeout(settleTimer);
-        settleTimer = window.setTimeout(() => {
-          coasting = false;
-          enter();
-        }, 120);
-      }
-    }
+    speed = Math.abs(delta) / Math.max(12, Math.min(65, now - lastScroll));
+    lastScroll = now;
     if (delta < 0) lastLift = now;
-    const jump = Math.abs(delta) > innerHeight * 0.6;
     const turn = ascending ? y - turningPoint > 26 : turningPoint - y > 22 || y === 0;
     if (turn) {
       ascending = !ascending;
       turningPoint = y;
-    }
-    turningPoint = ascending ? Math.min(turningPoint, y) : Math.max(turningPoint, y);
-    if (jump || (turn && ascending)) {
-      finish();
-      // The observer only reports boundary crossings. On a mid-section
-      // reversal, recruit editors for the already visible layers as well.
+      // The observer only reports boundary crossings. Recruit the visible
+      // layers on a mid-section reversal, including a partial swipe back.
       if (ascending) {
-        for (const el of visible) {
-          if (coasting) { waiting.add(el); continue; }
-          const r = el.getBoundingClientRect();
-          if (r.top < innerHeight * 0.78 && r.bottom > 62) waiting.add(el);
-        }
+        finish();
+        for (const el of visible) waiting.add(el);
       }
     }
-    for (const edit of edits.values()) {
-      if (edit.opening && !edit.reverse && viewY > viewH * 0.23)
-        release(edit, now);
-    }
-    enter();
+    turningPoint = ascending ? Math.min(turningPoint, y) : Math.max(turningPoint, y);
+    // render() retires each job when its own target leaves the viewport.
+    // Coalesce scroll and observer events into a single measurement pass.
+    checkEntries = true;
+    schedule();
   }
   function interact(e: Event) {
     if (!enabled || !(e.target instanceof Element)) return;
-    const root = e.target.closest(
-      "section,.site-footer,.site-header,.agent-launch",
-    );
-    if (
-      root &&
-      (e.type === "focusin" ||
-        e.target.closest(
-          "a,button,select,summary,input,textarea,.preview-track,.sculpture",
-        ))
-    ) {
-      if (e.target.closest(".preview-row"))
-        browsingUntil = performance.now() + 350;
-      finish(root);
-      for (const el of waiting) if (root.contains(el)) waiting.delete(el);
+    // A touch starts a scroll just as often as a tap. Finish only the
+    // actual control being activated, never the whole enclosing section.
+    if (e instanceof PointerEvent && e.type === "pointerdown" && e.pointerType === "touch") return;
+    const control = e.target.closest("a,button,select,summary,input,textarea,canvas,[tabindex]");
+    if (!control || control.matches("main")) return;
+    for (const edit of edits.values()) {
+      if (control.contains(edit.el) || edit.el.contains(control)) release(edit, performance.now());
     }
+    for (const el of waiting) if (control.contains(el) || el.contains(control)) waiting.delete(el);
   }
   function browse(event: Event) {
     const track = event.target;
@@ -673,8 +679,9 @@ function mount(layer: HTMLDivElement) {
   function resize() {
     viewH = innerHeight;
     viewW = innerWidth;
-    if (width !== innerWidth || width > 800) finish();
-    width = innerWidth;
+    surface?.resize(viewW, viewH);
+    if (width !== viewW || !compact) finish();
+    width = viewW;
   }
   const button = study.querySelector(".replay-build");
   button?.addEventListener("click", replay);
@@ -682,6 +689,7 @@ function mount(layer: HTMLDivElement) {
   window.addEventListener("scroll", scroll, { passive: true });
   document.addEventListener("scroll", browse, true);
   document.addEventListener("pointerdown", interact);
+  document.addEventListener("click", interact, true);
   document.addEventListener("focusin", interact);
   motion.addEventListener("change", sync);
   sync();
@@ -690,7 +698,6 @@ function mount(layer: HTMLDivElement) {
     finish();
     cancelAnimationFrame(raf);
     clearTimeout(swipeTimer);
-    clearTimeout(settleTimer);
     observer.disconnect();
     monitor.disconnect();
     replacement.disconnect();
@@ -699,8 +706,11 @@ function mount(layer: HTMLDivElement) {
     window.removeEventListener("scroll", scroll);
     document.removeEventListener("scroll", browse, true);
     document.removeEventListener("pointerdown", interact);
+    document.removeEventListener("click", interact, true);
     document.removeEventListener("focusin", interact);
     motion.removeEventListener("change", sync);
+    surface?.remove();
+    for (const c of crew) c.arrow.style.removeProperty("display");
     delete layer.dataset.started;
     delete layer.dataset.ready;
     if (ink) CSS.highlights.delete("pending-ink");

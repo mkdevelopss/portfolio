@@ -350,6 +350,7 @@
   opacity:calc(.25 + var(--draft,0)*.75)
 }
 .crew-frame[data-size]::after {z-index:1;font-weight:650;background:#0785cd}
+@property --build-fraction { syntax:"<number>"; inherits:false; initial-value:1; }
 [data-fitting] {opacity:clamp(.05,calc(var(--build-fraction) * 1.8 - .7),1)!important;transition:none!important}
 [data-fitting=corner] {clip-path:inset(0 calc(100% * (1 - var(--build-fraction))) calc(100% * (1 - var(--build-fraction))) 0)}
 [data-fitting=center]:not(canvas) {clip-path:inset(calc(50% * (1 - var(--build-fraction))))}
