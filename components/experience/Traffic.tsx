@@ -11,7 +11,7 @@ export function Traffic(){
   if(view)ping(view);
   const played=new WeakSet<HTMLVideoElement>();
   function play(e:Event){
-   if(e.target instanceof HTMLVideoElement&&!played.has(e.target)){
+   if(e.target instanceof HTMLVideoElement&&e.target.controls&&!played.has(e.target)){
     played.add(e.target);
     ping("film");
    }
@@ -19,7 +19,7 @@ export function Traffic(){
   function click(e:MouseEvent){
    if(e.target instanceof Element && e.target.closest("[data-save-brief]"))ping("brief");
    const a=e.target instanceof Element?e.target.closest("a"):null;
-   if(!a)return;
+   if(!(a instanceof HTMLAnchorElement))return;
    if(a.protocol==="mailto:")ping("email");
    else if(a.pathname.endsWith(".pdf"))ping("cv");
    else if(a.pathname.startsWith("/demos/")||a.matches(".studio-screen,.vp-demo-link,.visit,.cs-action-primary"))ping("demo");

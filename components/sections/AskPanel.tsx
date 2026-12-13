@@ -1,5 +1,6 @@
 "use client";
 
+import {Voice} from "./Voice";
 import { tours } from "@/data/tours";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -156,6 +157,7 @@ export function AskPanel({ name, close, reset, project }: { name: string; close:
         </p>
       ) : null}
 
+      {!pending&&<Voice key={mode} draft={input} write={setInput} answer={messages.at(-1)?.role==="assistant"?messages.at(-1)?.content:undefined}/>}
       <form className="ask-form" onSubmit={onSubmit}>
         <label htmlFor="ask-input" className="sr-only">
           Your question

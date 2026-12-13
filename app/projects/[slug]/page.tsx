@@ -146,6 +146,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <h1>{project.title}</h1>
               <p className="cs-lede">{project.summary}</p>
               <div className="cs-actions">
+                {tour&&<Link prefetch={false} className="cs-action cs-action-outline" href={"/compare?a="+slug}>Compare</Link>}
                 {tour && <><a className="cs-action cs-action-primary" href="#playground">Try the demo ↓</a>
                  <Link className="cs-action cs-action-outline" prefetch={false} href={film(tour.id).href}><Playback/> Film · {film(tour.id).duration}</Link></>}
                 <ExternalAction href={project.demoUrl}>Explore live demo</ExternalAction>

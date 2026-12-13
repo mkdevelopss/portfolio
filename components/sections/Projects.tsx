@@ -113,6 +113,7 @@ export function Projects({ projects }: { projects: Project[] }) {
         </div>
         <div className="preview-tools">
           <PreviewMode />
+          <Link prefetch={false} className="compare-action" href="/compare">Compare projects →</Link>
           <Continue projects={projects} />
         </div>
         <div className="filters" role="group" aria-label="Filter projects by category">

@@ -1,0 +1,143 @@
+.compare-page {
+  padding-block: clamp(2rem, 5vw, 5rem) 7rem;
+}
+.compare-page h1 {
+  font-size: clamp(2rem, 5vw, 4.8rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.pair-tools,
+.pair-tech {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin: 1.4rem 0;
+}
+.pair-tools button,
+.pair-tech span {
+  color: var(--ink);
+  font-size: 0.9rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  padding: 0.65rem 1rem;
+  border-radius: 30px;
+  cursor: pointer;
+}
+.pair-tools button[aria-pressed="true"] {
+  background: #7041d1;
+  color: white;
+}
+.pair-tools button:last-child {
+  margin-left: auto;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.45rem, 2vw, 2rem);
+  margin: 1.4rem 0 2rem;
+}
+.pair article {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+  padding: clamp(0.6rem, 2.2vw, 2rem);
+}
+.pair label,
+.pair h3 {
+  color: var(--orbit);
+  font: 600 0.8rem/1.4 var(--f-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pair select {
+  display: block;
+  width: 100%;
+  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  font: 500 1rem var(--f-body);
+  margin: 0.7rem 0 1.3rem;
+  color: var(--ink);
+  padding: 0.7rem;
+}
+.pair img {
+  width: 100%;
+  border-radius: 10px;
+}
+.pair h2 {
+  margin: 1rem 0 0.85rem;
+  font: 680 clamp(1.15rem, 3vw, 2.8rem)/1 var(--f-display);
+  letter-spacing: -0.045em;
+}
+.pair h3 {
+  margin-top: 1.7rem;
+}
+.pair p {
+  color: var(--ink-2);
+  margin: 0.8rem 0;
+  line-height: 1.6;
+}
+.pair-tech {
+  margin-top: 0.8rem;
+  gap: 0.4rem;
+}
+.pair-tech span {
+  font-size: 0.82rem;
+  padding: 0.3rem 0.6rem;
+  cursor: default;
+}
+.pair-tech span[data-shared="true"] {
+  color: var(--orbit);
+  border-color: var(--orbit);
+}
+.pair a,
+.preview-tools a.compare-action,
+.compare-action {
+  display: inline-flex;
+  color: var(--orbit);
+  align-items: center;
+  font-weight: 600;
+  min-height: 42px;
+  text-decoration: none;
+  margin-right: 0.9rem;
+}
+@media (max-width: 620px) {
+  .compare-page.container {
+    padding-inline: 10px;
+  }
+  .pair select {
+    padding: 0.55rem 0.2rem;
+    font-size: 0.83rem;
+  }
+  .pair p,
+  .pair a {
+    font-size: 0.87rem;
+  }
+  .pair h2 {
+    font-size: clamp(0.94rem, 4vw, 1.4rem);
+  }
+  .pair h3,
+  .pair label {
+    font-size: 0.68rem;
+  }
+  .pair-tech span {
+    border: 0;
+    border-radius: 5px;
+    font-size: 0.79rem;
+    padding: 0.18rem;
+  }
+  .pair-tools button {
+    font-size: 0.8rem;
+    padding: 0.55rem 0.67rem;
+  }
+  .pair-tools {
+    gap: 0.28rem;
+  }
+}
+@supports(grid-template-rows:subgrid){
+ .pair{row-gap:0}
+ .pair article{grid-row:span 9;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+ .pair .comparison{display:grid;grid-row:span 8;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+ .pair-tech{align-content:start}
+}

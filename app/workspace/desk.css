@@ -1,0 +1,146 @@
+.room {
+  color: #f7f6ff;
+  background: radial-gradient(ellipse at 38% 50%, #201e46, transparent 67%), #090914;
+  min-height: 95svh;
+  padding: clamp(2rem, 5vw, 5rem) 6% 6rem;
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(260px, 1fr);
+  align-content: center;
+  gap: 20px;
+}
+.room-heading,
+.angle,
+.angle label,
+.stations {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.room-heading {
+  grid-column: 1/-1;
+  justify-content: space-between;
+}
+.room h1,
+.station h2 {
+  font: 680 clamp(2.65rem, 5vw, 5rem)/1 var(--f-display);
+  letter-spacing: -0.056em;
+  margin: 0.6rem 0;
+}
+.room-heading small,
+.room-heading a {
+  font: 500 0.78rem var(--f-mono);
+  letter-spacing: 0.045em;
+  color: #b8a8ff;
+}
+.desk {
+  align-self: center;
+  background-image: radial-gradient(#f1edff20 0.9px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid #ffffff18;
+  border-radius: 28px;
+  padding: 0 0 1rem;
+  overflow: hidden;
+}
+.desk svg {
+  width: 100%;
+  touch-action: pan-y pinch-zoom;
+  display: block;
+  user-select: none;
+  cursor: grab;
+}
+.desk svg:active {
+  cursor: grabbing;
+}
+.desk svg a {
+  cursor: pointer;
+}
+.desk svg a:is(:focus-visible, :hover) circle:last-of-type {
+  stroke: #ffbd79;
+  stroke-width: 6;
+}
+.angle {
+  justify-content: center;
+  font-size: 0.82rem;
+  color: #d8d4ef;
+  gap: 0.7rem;
+}
+.angle input {
+  accent-color: #bdabff;
+  width: clamp(65px, 12vw, 175px);
+}
+.room button {
+  font-size: 0.86rem;
+  border: 1px solid #ffffff32;
+  border-radius: 20px;
+  padding: 0.53rem 0.9rem;
+  min-height: 40px;
+  cursor: pointer;
+  color: #e1ddf4;
+  background: #151529;
+}
+.room button[aria-pressed="true"],
+.room button:hover {
+  border-color: #ae93ff;
+  color: #e0d1ff;
+  background: #382c58;
+}
+.station {
+  align-self: center;
+  padding: 0 4%;
+}
+.station h2 {
+  font-size: clamp(2rem, 3.3vw, 3.8rem);
+  margin-top: 2.2rem;
+}
+.station p {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: #c1bfd9;
+  margin: 1rem 0 1.7rem;
+}
+.station a {
+  display: inline-flex;
+  border-radius: 40px;
+  padding: 0.8rem 1.45rem;
+  background: #bcffe9;
+  color: #0a1923;
+  font-weight: 650;
+  text-decoration: none;
+}
+.stations {
+  gap: 7px;
+}
+@media (max-width: 870px) {
+  .room {
+    grid-template-columns: 100%;
+    padding-inline: 5%;
+  }
+  .station {
+    padding: 0;
+  }
+  .stations {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .station h2 {
+    margin-top: 1.3rem;
+  }
+  .angle label {
+    gap: 5px;
+  }
+  .angle {
+    gap: 6px;
+  }
+  .angle button {
+    padding: 0.36rem 0.58rem;
+    font-size: 0.78rem;
+  }
+  .desk svg {
+    width: 110%;
+    margin: 2% -5%;
+  }
+  .station p {
+    margin-bottom: 1rem;
+  }
+}

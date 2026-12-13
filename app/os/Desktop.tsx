@@ -24,7 +24,7 @@ export default function Desktop({apps}:{apps:App[]}){
   document.addEventListener("keydown",key);return ()=>document.removeEventListener("keydown",key);
  },[n]);
  return <main className="mk-os">
-  <nav><Link href="/">← Portfolio</Link><b>Muzammil OS</b><Link href="/recruiter">Recruiter →</Link></nav>
+  <nav><Link href="/">← Portfolio</Link><b>Muzammil OS</b><Link href="/workspace">3D desk →</Link></nav>
   <div className="os-heading"><span>PROJECT LIBRARY　/　{String(index+1).padStart(2,"0")} OF {n}</span>
    <button onClick={()=>toggle(!grid)}>{grid?"3D view":"All apps"}</button></div>
   {grid?<div className="os-grid">{apps.map((a,i)=><button key={a.id} onClick={()=>{select(i);toggle(false)}}><Image src={a.image} alt="" width={360} height={225} unoptimized/>{a.name}</button>)}</div>:

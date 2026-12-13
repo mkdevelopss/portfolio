@@ -42,6 +42,7 @@ export default async function Services() {
             Discuss a project <ArrowUpRight />
           </a>
         </div>
+        <a className="compare-action" href="/compare?view=client">Compare product workflows →</a>
         <div className="offers">
           {offers.map(([slug, title, copy], i) => {
             const project = projects.find((p) => p.slug === slug);

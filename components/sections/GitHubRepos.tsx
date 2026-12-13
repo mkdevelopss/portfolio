@@ -53,6 +53,7 @@ export function GitHubRepos({ projects, repos, profileUrl, username, source }: G
             <h2 id="github-title">On GitHub</h2>
           </div>
           <div className="gh-head-meta">
+            <a className="compare-action" href="/about#activity">Activity →</a>
             <span className="live-pill" data-live={source === "live"}>
               {source === "live" ? "Live from GitHub" : "Selected repositories"}
             </span>
