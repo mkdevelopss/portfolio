@@ -11,6 +11,7 @@ import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { Stats } from "@/components/sections/Stats";
 import { QuickLinks } from "@/components/sections/QuickLinks";
+import { FilmSpotlight } from "@/components/sections/FilmSpotlight";
 import { Showcase } from "@/components/sections/Showcase";
 import { experience } from "@/data/experience";
 import { profile } from "@/data/profile";
@@ -55,6 +56,7 @@ export default async function Home() {
         <Hero resumeHref={resumeHref} hasLiveSites={liveProjects.length > 0} />
         <div className="portfolio-work">
           {liveProjects.length > 0 && <Showcase projects={liveProjects} />}
+          {projects.some(p => p.slug === "fooddora") && <FilmSpotlight />}
           <Projects projects={projects} />
           <Stats
             projectCount={projects.length}

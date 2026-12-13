@@ -11,7 +11,7 @@ import { profile } from "@/data/profile";
 import { applyProjectOverrides } from "@/lib/content";
 import { getSettings } from "@/lib/store";
 import { isHttpUrl, getSiteUrl } from "@/lib/utils";
-import {tours} from "@/data/tours";
+import {film, tours} from "@/data/tours";
 import "./case-study.css";
 
 export const revalidate = 600;
@@ -189,10 +189,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           {tour && <section className="cs-section" id="walkthrough">
             <h2>Product walkthrough</h2>
             <div className="tour-split">
-             <video playsInline controls preload="none" poster={"/films/"+tour.id+".jpg"} src={"/films/"+tour.id+".mp4"} aria-label={tour.name+" walkthrough"}/>
+             <video playsInline controls preload="none" poster={film(tour.id).path+".jpg"} src={film(tour.id).path+".mp4"} aria-label={tour.name+" walkthrough"}/>
              <div><p>{tour.prompt}</p>
               <ol aria-label="System flow">{tour.steps.map((step,i)=><li key={step}><span>0{i+1}</span>{step}</li>)}</ol>
-              <small>{tour.id==="fooddora"?"Recorded from Vorzo’s public menu. Prices may change.":"Interface demonstration with sample data."}</small>
+              <small>{film(tour.id).note}</small>
              </div>
             </div>
            </section>}

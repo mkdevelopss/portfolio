@@ -1,7 +1,7 @@
 "use client";
 import {useState} from "react";
 import Link from "next/link";
-import {tours} from "@/data/tours";
+import {film, tours} from "@/data/tours";
 import type {Project} from "@/data/types";
 const paths={
  "AI engineering":["support-rag-chatbot","brief-to-tickets","ai-pr-reviewer","groq-chatbot"],
@@ -15,6 +15,6 @@ export default function Shortlist({projects}:{projects:Pick<Project,"title"|"slu
  </div><div aria-live="polite">{paths[role].map(slug=>{
   const p=projects.find(p=>p.slug===slug);if(!p)return null;
   return <div key={slug}><Link href={"/projects/"+slug}>{p.title} ↗</Link><small>{p.technologies.join(" · ")}</small><p>{p.summary}</p>
-   {tours[slug]&&<Link href={"/projects/"+slug+"#walkthrough"}>▶ Watch 20s demo</Link>}</div>
+   {tours[slug]&&<Link href={"/projects/"+slug+"#walkthrough"}>▶ Watch demo · {film(tours[slug].id).duration}</Link>}</div>
  })}</div></section>
 }

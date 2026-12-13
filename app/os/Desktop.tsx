@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {profile} from "@/data/profile";
 import {experience} from "@/data/experience";
-import type {tours} from "@/data/tours";
+import {film, type tours} from "@/data/tours";
 type App=typeof tours[string] & {slug:string;image:string;summary:string;tech:string[];url:string};
 const panels=["Films","Journey","Work with me"] as const;
 type Panel=typeof panels[number];
@@ -33,7 +33,7 @@ export default function Desktop({apps}:{apps:App[]}){
    {apps.map((a,i)=>{
     const d=Math.min(Math.abs(i-index),n-Math.abs(i-index));
     return <button key={a.id} aria-label={d?a.name:"Play "+a.name} tabIndex={d?-1:0} className="os-card" style={{transform:"rotateY("+360*i/n+"deg) translateZ(var(--radius))",opacity:d>2?0:d===2?.23:d?.56:1,pointerEvents:d>1?"none":"auto"}} onClick={()=>d?move((i-index+n)%n===1?1:-1):open("Films")}>
-     <Image src={a.image} loading={d<=1?"eager":"lazy"} unoptimized alt="" width={800} height={500} draggable={false}/><span>▶　{a.name}　/　00:20</span>
+     <Image src={a.image} loading={d<=1?"eager":"lazy"} unoptimized alt="" width={800} height={500} draggable={false}/><span>▶　{a.name}　/　{film(a.id).duration}</span>
     </button>
    })}</div>
   </div>}
@@ -44,8 +44,8 @@ export default function Desktop({apps}:{apps:App[]}){
   <dialog ref={modal} aria-label={windowName} onCancel={()=>video.current?.pause()} onClose={()=>video.current?.pause()} onClick={e=>{if(e.target===modal.current)modal.current.close()}}>
    <article><header>{windowName}<button autoFocus aria-label="Close window" onClick={()=>modal.current?.close()}>×</button></header>
    {windowName==="Films"?<div className="os-movie">
-    <video key={app.id} ref={video} controls playsInline preload="none" poster={"/films/"+app.id+".jpg"} src={"/films/"+app.id+".mp4"} />
-    <div><h2>{app.name}</h2><p>{app.summary}</p><small>{app.id==="fooddora"?"Recorded on FoodDora · Vorzo menu":"Recorded walkthrough · Sample data"}</small>
+    <video key={app.id} ref={video} controls playsInline preload="none" poster={film(app.id).path+".jpg"} src={film(app.id).path+".mp4"} />
+    <div><h2>{app.name}</h2><p>{app.summary}</p><small>{film(app.id).note}</small>
     <ol>{app.steps.map(s=><li key={s}>{s}</li>)}</ol><Link href={"/projects/"+app.slug}>Explore the build →</Link></div>
    </div>:windowName==="Journey"?<><h2>From Lahore to the lab</h2>{experience.map(e=><section key={e.role}><small>{e.dates}</small><h3>{e.role} · {e.organization}</h3><p>{e.description}</p></section>)}<h3>Now at UMT</h3><p>{profile.about[0]}</p><Link href="/recruiter">Explore my experience →</Link></>:<><h2>Work with me</h2><p>{profile.availability.text}. Tell me what you’re building and when you need it.</p><a href={"mailto:"+profile.links.email}>{profile.links.email}</a><p><Link href="/#contact">Open contact form →</Link></p></>}
    </article>
