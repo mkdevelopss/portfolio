@@ -89,6 +89,10 @@ export async function saveProjects(_prev: SaveState, formData: FormData): Promis
   }
   const settings = await getSettings();
   await saveSettings({ ...settings, projects: overrides });
+  revalidatePath("/projects", "layout");
+  revalidatePath("/services");
+  revalidatePath("/lab");
+  revalidatePath("/cinema", "layout");
   revalidatePath("/");
   revalidatePath("/admin");
   return { saved: "Project changes saved and published." };

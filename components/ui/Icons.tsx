@@ -77,3 +77,9 @@ export const Sparkle = () => (
     <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />
   </Base>
 );
+
+export const Playback = ({pause=false}:{pause?:boolean}) => (
+  <Base className="playback-icon" width="16" height="16" fill="currentColor" stroke="none">
+    <path d={pause?"M5 4h5v16H5zm9 0h5v16h-5z":"M5 3l15 9-15 9z"}/>
+  </Base>
+);

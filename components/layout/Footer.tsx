@@ -24,7 +24,7 @@ export function Footer({ name, descriptor, items, email, github, linkedin }: Foo
               <li><a href="/recruiter">Recruiter view</a></li>
               {items.map((item) => (
                 <li key={item.id}>
-                  <a href={`#${item.id}`}>{item.label}</a>
+                  <a href={item.href??`#${item.id}`}>{item.label}</a>
                 </li>
               ))}
               {email ? (

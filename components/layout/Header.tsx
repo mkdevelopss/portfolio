@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "@/components/ui/Icons";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 export interface NavItem {
+  href?: string;
   id: string;
   label: string;
 }
@@ -17,55 +20,9 @@ interface HeaderProps {
 }
 
 export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
-  const [active, setActive] = useState("");
+  const path = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const idKey = items.map((item) => item.id).join(",");
-
-  // Marks the nav link for the section just below the sticky header.
-  useEffect(() => {
-    const ids = ["top", ...idKey.split(",")];
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    let observer: IntersectionObserver;
-    let resizeFrame = 0;
-    let resizeTimer = 0;
-    function observeSections() {
-      observer?.disconnect();
-      // Percentage root margins resolve against width, so use viewport-height pixels.
-      const top = Math.min(140, Math.round(window.innerHeight * 0.4));
-      const bottom = window.innerHeight - top - 24;
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) setActive(entry.target.id);
-          }
-        },
-        { rootMargin: `-${top}px 0px -${bottom}px 0px` },
-      );
-      elements.forEach((el) => observer.observe(el));
-    }
-    function onResize() {
-      window.cancelAnimationFrame(resizeFrame);
-      // Android Chrome resizes the viewport repeatedly while its toolbar
-      // moves. Keep the current observer until the toolbar settles.
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => {
-        resizeFrame = window.requestAnimationFrame(observeSections);
-      }, 140);
-    }
-    observeSections();
-    window.addEventListener("resize", onResize);
-    return () => {
-      observer.disconnect();
-      window.cancelAnimationFrame(resizeFrame);
-      window.clearTimeout(resizeTimer);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [idKey]);
-
-  // Closes the full-screen menu if the window grows past the mobile layout.
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1081px)");
     const onChange = () => {
@@ -87,31 +44,35 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
   return (
     <header className="site-header">
       <div className="container">
-        <a className="brand" href="#top" aria-label={`${name}, back to top`}>
+        <Link className="brand" href="/" aria-label={`${name}, home`}>
           <svg className="monogram" viewBox="0 0 60 32" aria-hidden="true">
-            <path fill="currentColor" d="M0 30 6 2h6l6 15L30 2h7l-6 28h-7l3.5-16-11 13L11 14 7 30Z"/>
-            <path fill="var(--orbit)" d="M34 30 40 2h7l-2.5 11L55 2h5L47 16l10 14h-9l-5-9-2 9Z"/>
+            <path fill="currentColor" d="M0 30 6 2h6l6 15L30 2h7l-6 28h-7l3.5-16-11 13L11 14 7 30Z" />
+            <path fill="var(--orbit)" d="M34 30 40 2h7l-2.5 11L55 2h5L47 16l10 14h-9l-5-9-2 9Z" />
           </svg>
-        </a>
+        </Link>
 
         <nav className="nav-desktop" aria-label="Primary">
-          {[{ id: "top", label: "Home" }, ...items.filter(item =>
-            ["live", "projects", "experience", "about"].includes(item.id)
-          )].map((item) => (
-            <a
+          {[
+            { id: "top", label: "Home", href: "/" },
+            ...items.filter((item) => item.id !== "contact"),
+          ].map((item) => (
+            <Link
+              prefetch={false}
               key={item.id}
               className="nav-link"
-              href={`#${item.id}`}
-              aria-current={(active || "top") === item.id ? "true" : undefined}
+              href={item.href ?? `#${item.id}`}
+              aria-current={path === item.href || path.startsWith(item.href + "/") ? "true" : undefined}
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className="header-actions">
           <ThemeToggle />
-          <a className="talk" href="#contact">Let’s talk <ArrowUpRight /></a>
+          <a className="talk" href="/contact">
+            Let’s talk <ArrowUpRight />
+          </a>
           <button
             type="button"
             className="icon-btn menu-toggle"
@@ -121,7 +82,17 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
             aria-controls="mobile-menu"
           >
             <span className="sr-only">Menu</span>
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 8h18M8 16h13"/></svg>
+            <svg
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              aria-hidden="true"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            >
+              <path d="M3 8h18M8 16h13" />
+            </svg>
           </button>
         </div>
       </div>
@@ -148,11 +119,16 @@ export function Header({ shortName, name, items, resumeHref }: HeaderProps) {
           </div>
           <nav aria-label="Mobile">
             <ul className="menu-list">
+              <li>
+                <Link href="/" onClick={closeMenu}>
+                  Home
+                </Link>
+              </li>
               {items.map((item) => (
                 <li key={item.id}>
                   <a
-                    href={`#${item.id}`}
-                    aria-current={active === item.id ? "true" : undefined}
+                    href={item.href ?? `#${item.id}`}
+                    aria-current={path === item.href ? "true" : undefined}
                     onClick={closeMenu}
                   >
                     {item.label}

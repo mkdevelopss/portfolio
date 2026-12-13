@@ -1,13 +1,12 @@
 import { CursorCrew } from "@/components/visuals/CursorCrew";
-import { Workshop } from "@/components/experience/Workshop";
 import { Footer } from "@/components/layout/Footer";
-import { Header, type NavItem } from "@/components/layout/Header";
+import { Navigation, pages } from "@/components/layout/Navigation";
+import { tours } from "@/data/tours";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { GitHubRepos } from "@/components/sections/GitHubRepos";
 import { Hero } from "@/components/sections/Hero";
 import { Journey } from "@/components/sections/Journey";
-import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { Stats } from "@/components/sections/Stats";
 import { QuickLinks } from "@/components/sections/QuickLinks";
@@ -31,43 +30,45 @@ export default async function Home() {
 
   const technologies = new Set(projects.flatMap((p) => p.technologies.map((t) => t.toLowerCase())));
   const completed = projects.filter((p) => p.status === "completed").length;
-  const liveProjects = projects.filter((p) => p.image && isHttpUrl(p.demoUrl));
-
-  const items: NavItem[] = [
-    ...(liveProjects.length ? [{ id: "live", label: "Live sites" }] : []),
-    { id: "projects", label: "Projects" },
-    { id: "lab", label: "Demos" },
-    ...(github && repos.length > 0 ? [{ id: "github", label: "GitHub" }] : []),
-    ...(hasJourney ? [{ id: "experience", label: "Experience" }] : []),
-    { id: "about", label: "About" },
-    { id: "skills", label: "Skills" },
-    { id: "assistant", label: "Ask AI" },
-    { id: "contact", label: "Contact" },
-  ];
-
+  const featured = projects
+    .filter((p) => tours[p.slug])
+    .sort((a, b) => {
+      const priority = ["fooddora", "distributionos", "hal-pk", "marketbid"];
+      const weight = (slug: string) => (priority.includes(slug) ? priority.indexOf(slug) : 10);
+      return weight(a.slug) - weight(b.slug);
+    });
+  const items = [...pages, { id: "github", label: "GitHub" }, { id: "assistant", label: "Ask AI" }];
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Header name={profile.name} shortName={profile.shortName} items={items} resumeHref={resumeHref} />
+      <Navigation />
       <CursorCrew />
       <main id="main" className="vp-main" tabIndex={-1}>
-        <Hero resumeHref={resumeHref} hasLiveSites={liveProjects.length > 0} />
+        <Hero resumeHref={resumeHref} hasLiveSites={featured.length > 0} />
         <div className="portfolio-work">
-          {liveProjects.length > 0 && <Showcase projects={liveProjects} />}
-          {projects.some(p => p.slug === "distributionos") && <FilmSpotlight />}
-          <Projects projects={projects} />
+          {featured.length > 0 && <Showcase projects={featured} />}
+          {projects.some((p) => p.slug === "distributionos") && <FilmSpotlight />}
           <Stats
             projectCount={projects.length}
             repoCount={repoSource === "live" ? repos.length : null}
             completed={completed}
             technologies={technologies.size}
           />
-          <Workshop food={projects.some(p=>p.slug==="fooddora")} market={projects.some(p=>p.slug==="marketbid")} />
+          <div id="lab" className="container lab-invite">
+            <a href="/lab">Try the interactive lab →</a>
+            <a href="/services">Explore services →</a>
+          </div>
           <QuickLinks />
           {github ? (
-            <GitHubRepos projects={projects} repos={repos} profileUrl={github} username={env.githubUser} source={repoSource} />
+            <GitHubRepos
+              projects={projects}
+              repos={repos}
+              profileUrl={github}
+              username={env.githubUser}
+              source={repoSource}
+            />
           ) : null}
         </div>
         {hasJourney ? <Journey experience={experience} education={profile.education} /> : null}

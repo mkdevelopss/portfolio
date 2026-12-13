@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projects = applyProjectOverrides(await getSettings());
   return [
     { url: siteUrl, changeFrequency: "monthly", priority: 1 },
+    ...["projects","lab","services","about","contact"].map(page=>({url:siteUrl+"/"+page,changeFrequency:"monthly" as const,priority:.85})),
     { url: siteUrl + "/recruiter", changeFrequency: "monthly", priority: .85 },
     { url: siteUrl + "/cinema", changeFrequency: "monthly", priority: .8 },
     { url: siteUrl + "/pilot", changeFrequency: "monthly", priority: .8 },

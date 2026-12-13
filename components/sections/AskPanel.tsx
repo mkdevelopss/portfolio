@@ -1,5 +1,6 @@
 "use client";
 
+import { tours } from "@/data/tours";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 interface Message {
@@ -100,7 +101,7 @@ export function AskPanel({ name, close, reset, project }: { name: string; close:
               AI
             </span>
             <p>
-              {guide.prompt}
+              {project&&mode===0&&tours[project]?`Exploring ${tours[project].name}? Ask how it works or which technologies power it.`:guide.prompt}
             </p>
           </div>
           <div className="guide-tabs" role="group" aria-label="Assistant mode">

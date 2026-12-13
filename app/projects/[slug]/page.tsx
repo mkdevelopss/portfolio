@@ -1,3 +1,8 @@
+import {architecture} from "@/data/architecture";
+import {CasePreview} from "@/components/projects/Reel";
+import {palette} from "@/components/projects/looks";
+import {Playground} from "@/components/projects/Playground";
+import {Navigation} from "@/components/layout/Navigation";
 import {Flow} from "@/components/experience/Flow";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,7 +10,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ProjectCover } from "@/components/visuals/ProjectCover";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { ArrowRight, ArrowUpRight } from "@/components/ui/Icons";
+import { Playback, ArrowRight, ArrowUpRight } from "@/components/ui/Icons";
 import { projects as baseProjects, categoryLabels } from "@/data/projects";
 import type { Project } from "@/data/types";
 import { profile } from "@/data/profile";
@@ -101,12 +106,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const project = all.find((item) => item.slug === slug);
   if (!project) notFound();
 
-  const index = all.findIndex((item) => item.slug === slug);
-  const previous = all[(index - 1 + all.length) % all.length];
-  const next = all[(index + 1) % all.length];
+  const sequence=tours[slug]?all.filter(p=>tours[p.slug]):all;
+  const index = sequence.findIndex((item) => item.slug === slug);
+  const previous = sequence[(index - 1 + sequence.length) % sequence.length];
+  const next = sequence[(index + 1) % sequence.length];
   const tour=tours[slug];
   const sections = [
+    tour && ["playground","Try the demo"],
     tour && ["flow","How it works"],
+    tour && ["architecture","Architecture"],
     tour && ["walkthrough","Product walkthrough"],
     project.problem && ["challenge", "The challenge"],
     project.motivation && ["motivation", "Why this matters"],
@@ -121,21 +129,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   ].filter(Boolean) as [string, string][];
 
   return (
-    <main className="cs-page" id="top">
+    <><Navigation/><main className={"cs-page"+(tour?" feature-case":"")} id="top" style={palette(tour?.id)}>
       <ProjectJsonLd project={project} />
       <a className="skip-link" href="#case-content">Skip to case study</a>
-      <header className="cs-header">
-        <div className="container cs-header-inner">
-          <Link className="cs-brand" href="/" aria-label={profile.name + " — home"}><span className="cs-mark">{profile.shortName}</span><span>{profile.name}</span></Link>
-          <nav aria-label="Project navigation"><Link href="/#projects">All projects</Link><Link href="/#skills">Skills</Link><Link href="/#experience">Experience</Link><Link className="cs-header-contact" href="/#contact">Contact <ArrowRight /></Link></nav>
-        </div>
-      </header>
-
       <div className="cs-hero">
         <div className="container">
           <nav className="cs-breadcrumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link><span aria-hidden="true">/</span>
-            <Link href="/#projects">Projects</Link><span aria-hidden="true">/</span>
+            <Link href="/projects">Projects</Link><span aria-hidden="true">/</span>
             <span aria-current="page">{project.title}</span>
           </nav>
           <div className="cs-hero-grid">
@@ -145,14 +146,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <h1>{project.title}</h1>
               <p className="cs-lede">{project.summary}</p>
               <div className="cs-actions">
-                {slug==="fooddora" && <a className="cs-action cs-action-primary" href="/demos/fooddora.html#demo">Try a practice order</a>}
-                {slug==="marketbid" && <Link className="cs-action cs-action-primary" href="/#lab">Compare sample quotes</Link>}
-                <ExternalAction href={project.demoUrl} primary>Explore live demo</ExternalAction>
+                {tour && <><a className="cs-action cs-action-primary" href="#playground">Try the demo ↓</a>
+                 <Link className="cs-action cs-action-outline" prefetch={false} href={film(tour.id).href}><Playback/> Film · {film(tour.id).duration}</Link></>}
+                <ExternalAction href={project.demoUrl}>Explore live demo</ExternalAction>
                 <ExternalAction href={project.repoUrl}>View source code</ExternalAction>
-                <Link className="cs-action cs-action-outline" href="/#projects">All projects <ArrowRight /></Link>
+
               </div>
             </div>
-            <div className="cs-art">
+            {tour?<CasePreview key={slug} project={project}/>:<div className="cs-art">
               <div className="cs-art-window">
                 <div className="cs-art-toolbar"><span className="cs-dots" aria-hidden="true"><i/><i/><i/></span><span>PROJECT PREVIEW</span><span>{project.image ? (["cats-vs-dogs","insurance-claim-prediction"].includes(slug) ? "NOTEBOOK OUTPUT" : "SCREENSHOT") : "CONCEPT ILLUSTRATION"}</span></div>
                 {project.image ? (
@@ -161,7 +162,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   </a>
                 ) : <ProjectCover project={project} idPrefix="case-study" priority />}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       </div>
@@ -188,7 +189,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </aside>
         <article className="cs-article">
           <p className="cs-article-eyebrow">INSIDE THE PROJECT</p>
+          {tour&&<section id="playground" className="cs-section"><h2>Try {tour.name}</h2><Playground key={tour.id} id={tour.id}/></section>}
           {tour && <Flow key={tour.id} id={tour.id}/>}
+          {tour&&<section className="cs-section" id="architecture"><h2>Architecture</h2>
+            <ol className="stack-path">{architecture[tour.id].map(([layer,note])=><li key={layer}><b>{layer}</b><span>{note}</span></li>)}</ol>
+          </section>}
           {tour && <section className="cs-section" id="walkthrough">
             <h2>Product walkthrough</h2>
             <div className="tour-split">
@@ -216,17 +221,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <span>WANT TO WORK TOGETHER?</span>
             <h2>Have a project in mind?</h2>
             <p>Interested in how this was built or in working on a similar problem?</p>
-            <Link className="cs-action cs-action-primary" href="/#contact">Get in touch <ArrowRight /></Link>
+            <Link className="cs-action cs-action-primary" href="/contact">Get in touch <ArrowRight /></Link>
           </div>
         </article>
       </div>
-      {all.length > 1 ? (
+      {sequence.length > 1 ? (
         <nav className="container cs-next-projects" aria-label="More projects">
-          <Link href={"/projects/" + previous.slug}><span>← PREVIOUS PROJECT</span><strong>{previous.title}</strong></Link>
-          <Link href={"/projects/" + next.slug}><span>NEXT PROJECT →</span><strong>{next.title}</strong></Link>
+          <Link prefetch={false} href={"/projects/" + previous.slug}><span>← PREVIOUS PROJECT</span><strong>{previous.title}</strong></Link>
+          <Link prefetch={false} href={"/projects/" + next.slug}><span>NEXT PROJECT →</span><strong>{next.title}</strong></Link>
         </nav>
       ) : null}
       <footer className="cs-footer"><div className="container"><span>© {new Date().getFullYear()} {profile.name}</span><Link href="/">Back to portfolio <ArrowRight /></Link></div></footer>
-    </main>
+    </main></>
   );
 }

@@ -42,7 +42,7 @@ export function Assistant({ name }: { name: string }) {
       onClick={e => {
         if (e.target === e.currentTarget || (e.target as Element).closest("a")) dialog.current?.close();
       }}>
-      <AskPanel key={session} name={name} project={path.startsWith("/projects/") ? path.split("/")[2] : undefined}
+      <AskPanel key={path+":"+session} name={name} project={path.startsWith("/projects/") ? path.split("/")[2] : undefined}
         reset={() => { setSession(s => s + 1); requestAnimationFrame(() => dialog.current?.querySelector("input")?.focus()); }}
         close={() => dialog.current?.close()} />
     </dialog>

@@ -657,11 +657,13 @@ function mount(layer: HTMLDivElement) {
       }
     }, 155);
   }
-  const archive = document.querySelector("#projects .container");
+  const archive = document.querySelector("#projects .cut-stage");
   const replacement = new MutationObserver(() => {
     if (!enabled || !archive) return;
     for (const el of plans.keys())
       if (!el.isConnected) {
+        const pending = edits.get(el);
+        if (pending) release(pending, performance.now());
         plans.delete(el);
         observer.unobserve(el);
         visible.delete(el);
