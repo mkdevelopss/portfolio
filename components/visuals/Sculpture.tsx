@@ -24,7 +24,8 @@ export function Sculpture() {
     let scrollingUntil = 0;
     const onScroll = () => { scrollingUntil = performance.now() + 145; };
     if (compact) window.addEventListener("scroll", onScroll, { passive: true });
-    const reset = () => setPlaying(!motion.matches);
+    // Phones start on a still frame; the play button starts the animation.
+    const reset = () => setPlaying(!motion.matches && !compact);
     motion.addEventListener("change", reset);
     reset();
     let mode = 0, playing = false;
@@ -67,38 +68,69 @@ export function Sculpture() {
       } catch { fallback(); }
     }
     const resize = new ResizeObserver(() => {
-      const next = compact ? Math.min(446, Math.round(el.clientWidth * 1.3)) : Math.min(1150, Math.round(el.clientWidth * Math.min(1.8, Math.max(1.4, devicePixelRatio))));
+      // A smaller bitmap: fewer pixels to draw and copy on every frame.
+      const next = compact ? Math.min(400, Math.round(el.clientWidth * 1.2)) : Math.min(800, Math.round(el.clientWidth * Math.min(1.5, Math.max(1, devicePixelRatio))));
       if (side === next) return;
       side = next;
       if (el.width !== side || el.height !== side) el.width = el.height = side;
       paint();
     });
     resize.observe(el);
+    // About 20 frames a second (12 on phones). Between frames the loop sleeps
+    // on a timer instead of waking the browser on every display refresh.
+    const interval = compact ? (worker ? 80 : 100) : worker ? 50 : 66;
+    let timer = 0;
+    // Rest after a while with nobody interacting; hovering, dragging or
+    // scrolling it back into view wakes it up again.
+    const NAP_AFTER = 12000;
+    let awakeSince = performance.now();
+    const napping = (now: number) => now - awakeSince > NAP_AFTER;
     function tick(now: number) {
-      if (!busy && now >= scrollingUntil && now-last >= (compact ? (worker ? 48 : 82) : worker ? 32 : 49)) {
-        elapsed.current += Math.min(100, now-last)/1000;
-        last = now;
-
-        paint();
+      frame = 0;
+      if (napping(now)) return;
+      const wait = Math.max(busy || now < scrollingUntil ? 40 : 0, interval - (now - last));
+      if (wait > 4) {
+        timer = window.setTimeout(() => { timer = 0; frame = requestAnimationFrame(tick); }, wait);
+        return;
       }
+      elapsed.current += Math.min(100, now-last)/1000;
+      last = now;
+      paint();
       frame = requestAnimationFrame(tick);
     }
     let visible = false;
-    const sync = () => {
+    const stop = () => {
       cancelAnimationFrame(frame);
-      if (playing && visible && !document.hidden) frame = requestAnimationFrame(tick);
+      clearTimeout(timer);
+      frame = timer = 0;
+    };
+    const sync = () => {
+      stop();
+      if (playing && visible && !document.hidden) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    const wake = () => {
+      const was = napping(performance.now());
+      awakeSince = performance.now();
+      if (was) sync();
     };
     controls.current = {update(nextMode, nextPlaying) {
       const changed = mode !== nextMode;
       mode = nextMode;
       playing = nextPlaying;
+      awakeSince = performance.now();
       if (changed) paint();
       sync();
     }};
     const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !visible) awakeSince = performance.now();
       visible = entry.isIntersecting;
       sync();
     });
+    const host = el.parentElement!;
+    host.addEventListener("pointerenter", wake);
     document.addEventListener("visibilitychange",sync);
     observer.observe(el);
     let drag: PointerEvent | null = null;
@@ -106,6 +138,7 @@ export function Sculpture() {
       if (!e.isPrimary || e.button !== 0) return;
       el.setPointerCapture(e.pointerId);
       drag = e;
+      wake();
     };
     const move = (e:PointerEvent) => {
       if (!drag || drag.pointerId!==e.pointerId) return;
@@ -119,6 +152,7 @@ export function Sculpture() {
     const key = (e:KeyboardEvent) => {
       if (!["ArrowRight","ArrowLeft","ArrowUp","ArrowDown","Home"].includes(e.key)) return;
       e.preventDefault();
+      wake();
       if (e.key==="Home") tilt.current=yaw.current=0;
       if (e.key==="ArrowRight") yaw.current+=.28;
       if (e.key==="ArrowLeft") yaw.current-=.28;
@@ -139,7 +173,8 @@ export function Sculpture() {
       el.removeEventListener("pointermove",move);
       el.removeEventListener("lostpointercapture",release);
       el.removeEventListener("keydown",key);
-      cancelAnimationFrame(frame);
+      stop();
+      host.removeEventListener("pointerenter", wake);
       observer.disconnect();
       resize.disconnect();
       motion.removeEventListener("change", reset);

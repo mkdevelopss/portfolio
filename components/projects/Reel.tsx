@@ -39,7 +39,28 @@ export function PreviewMode() {
   );
 }
 
-export function usePlayback(ref: RefObject<HTMLElement | null>) {
+// Only one preview video plays at a time, and only once scrolling settles.
+// Decoding video while the page scrolls was a large share of scroll lag.
+let owner: symbol | null = null;
+const claimants = new Set<() => void>();
+let scrollStill = true;
+let stillTimer = 0;
+let scrollWatchers = 0;
+function onPageScroll() {
+  if (scrollStill) {
+    scrollStill = false;
+    claimants.forEach((fn) => fn());
+  }
+  clearTimeout(stillTimer);
+  stillTimer = window.setTimeout(() => {
+    scrollStill = true;
+    claimants.forEach((fn) => fn());
+  }, 250);
+}
+
+/** `exclusive`: an autoplaying preview that takes turns with the others.
+ *  Hover-driven previews leave it off: the pointer already picks one. */
+export function usePlayback(ref: RefObject<HTMLElement | null>, exclusive = false) {
   const [state, update] = useState({ visible: false, auto: false });
   useEffect(() => {
     const node = ref.current;
@@ -49,10 +70,34 @@ export function usePlayback(ref: RefObject<HTMLElement | null>) {
       connection?: EventTarget & { saveData?: boolean; effectiveType?: string };
     };
     const connection = device.connection;
+    const me = Symbol();
     let inView = false;
+    let shown = false;
     function sync() {
       const limited = isSaver() || connection?.saveData || connection?.effectiveType?.includes("2g");
-      update({ visible: inView && !document.hidden, auto: !motion.matches && !limited });
+      const want = inView && !document.hidden;
+      if (!exclusive) {
+        const auto = !motion.matches && !limited;
+        update((old) => (old.visible === want && old.auto === auto ? old : { visible: want, auto }));
+        return;
+      }
+      if (!want && owner === me) {
+        owner = null;
+        // Hand the turn to another preview that is still on screen.
+        queueMicrotask(() => claimants.forEach((fn) => fn !== sync && fn()));
+      }
+      if (want && scrollStill && owner === null) owner = me;
+      // Keep a playing video running through a scroll; only new ones wait.
+      const next = want && owner === me && (scrollStill || shown);
+      shown = next;
+      update((old) => {
+        const auto = !motion.matches && !limited;
+        return old.visible === next && old.auto === auto ? old : { visible: next, auto };
+      });
+    }
+    if (exclusive) {
+      claimants.add(sync);
+      if (!scrollWatchers++) window.addEventListener("scroll", onPageScroll, { passive: true });
     }
     const observer = new IntersectionObserver(
       ([e]) => {
@@ -67,13 +112,21 @@ export function usePlayback(ref: RefObject<HTMLElement | null>) {
     motion.addEventListener("change", sync);
     connection?.addEventListener("change", sync);
     return () => {
+      if (exclusive) {
+        claimants.delete(sync);
+        if (owner === me) {
+          owner = null;
+          queueMicrotask(() => claimants.forEach((fn) => fn()));
+        }
+        if (!--scrollWatchers) window.removeEventListener("scroll", onPageScroll);
+      }
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("preview-preference", sync);
       motion.removeEventListener("change", sync);
       connection?.removeEventListener("change", sync);
     };
-  }, [ref]);
+  }, [ref, exclusive]);
   return state;
 }
 
@@ -119,7 +172,7 @@ export function Device({ project, playing }: { project: Project; playing: boolea
 
 export function CasePreview({ project }: { project: Project }) {
   const node = useRef<HTMLDivElement>(null);
-  const { visible, auto } = usePlayback(node);
+  const { visible, auto } = usePlayback(node, true);
   const [manual, set] = useState<boolean>();
   const running = manual ?? auto;
   useEffect(() => {

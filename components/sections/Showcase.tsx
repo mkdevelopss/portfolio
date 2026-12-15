@@ -12,7 +12,7 @@ const number = (n: number) => String(n).padStart(2, "0");
 export function Showcase({ projects }: { projects: Project[] }) {
   const root = useRef<HTMLElement>(null);
   const swipe = useRef<[number, number] | null>(null);
-  const { visible, auto } = usePlayback(root);
+  const { visible, auto } = usePlayback(root, true);
   const [manual, setManual] = useState<boolean>();
   const [browsing, setBrowsing] = useState(false);
   const [hover, setHover] = useState(false);

@@ -15,7 +15,8 @@ const palette = [
   "#fb9cf3",
   "#75a6ff",
 ];
-const slots = Array.from({ length: 36 }, (_, i) => palette[i % palette.length]);
+// Fewer cursors means fewer selections moving at once, so less layout work.
+const slots = Array.from({ length: 16 }, (_, i) => palette[i % palette.length]);
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (n: number) => n * n * (3 - 2 * n);
 type Point = { x: number; y: number };
@@ -122,6 +123,8 @@ function measure(el: HTMLElement, tool: Tool) {
 
 function mount(layer: HTMLDivElement) {
   const compact = matchMedia("(pointer: coarse), (max-width: 800px)").matches;
+  // Phones skip the build animation: it costs too much on small CPUs.
+  if (compact) return;
   // Read geometry once before moving any cursors. Reading scrollY after
   // resizing another selection forces synchronous layout in Chromium.
   let viewY = scrollY, viewH = innerHeight, viewW = innerWidth;
@@ -168,6 +171,13 @@ function mount(layer: HTMLDivElement) {
     swipeTimer = 0,
     browsingUntil = 0;
   const edits = new Map<HTMLElement, Edit>();
+  // Each layer is built once per page view, not again on every scroll past it.
+  const built = new WeakSet<HTMLElement>();
+  // While scrolling, only a few layers build at once. A layer that has been
+  // on screen too long to start cleanly just stays as it is.
+  const MAX_AT_ONCE = 5;
+  const LATE_AFTER = 450;
+  const seenAt = new Map<HTMLElement, number>();
   const waiting = new Set<HTMLElement>();
   const visible = new Set<HTMLElement>();
   const plans = new Map<HTMLElement, Layer>();
@@ -481,6 +491,7 @@ function mount(layer: HTMLDivElement) {
     });
     for (const plan of opening)
       document.querySelectorAll<HTMLElement>(plan.selector).forEach((el, i) => {
+        built.add(el);
         assign(el, plan, false, true, i, batch);
       });
     for (const stage of batch) stage();
@@ -498,17 +509,25 @@ function mount(layer: HTMLDivElement) {
         waiting.delete(el);
         continue;
       }
-      if (edits.has(el)) {
+      if (edits.has(el) || built.has(el)) {
         waiting.delete(el);
         continue;
       }
-      if (!crew.some(c => !c.active)) break;
+      if (!crew.some(c => !c.active) || edits.size >= MAX_AT_ONCE) break;
+      if (performance.now() - (seenAt.get(el) ?? performance.now()) > LATE_AFTER) {
+        waiting.delete(el);
+        built.add(el);
+        observer.unobserve(el);
+        continue;
+      }
       const r = el.getBoundingClientRect();
       if (r.top >= viewH - 6 || r.bottom <= 62) continue;
       // Start as the leading edge clears the sticky header. Waiting for the
       // whole card used to drop tall previews and partial upward scrolls.
       if (ascending && r.bottom < 62 + Math.min(60, r.height * 0.45)) continue;
       waiting.delete(el);
+      built.add(el);
+      observer.unobserve(el);
       // On short screens the bottom of the hero can enter after the intro.
       if (el.closest(".orbit") && !ascending && viewY < 1) continue;
       if (el.closest("dialog") || el.contains(document.activeElement)) continue;
@@ -531,9 +550,11 @@ function mount(layer: HTMLDivElement) {
         if (isIntersecting) {
           visible.add(el);
           waiting.add(el);
+          seenAt.set(el, performance.now());
         } else {
           visible.delete(el);
           waiting.delete(el);
+          seenAt.delete(el);
         }
       }
       checkEntries = true;
@@ -544,7 +565,7 @@ function mount(layer: HTMLDivElement) {
   function register(root: Element | Document) {
     for (const plan of root === document ? [...opening, ...sections] : sections)
       root.querySelectorAll<HTMLElement>(plan.selector).forEach((el) => {
-        if (plans.has(el) || el.closest("dialog,.site-header,.agent-launch,.specialties")) return;
+        if (plans.has(el) || built.has(el) || el.closest("dialog,.site-header,.agent-launch,.specialties")) return;
         plans.set(el, plan);
         observer.observe(el);
       });
