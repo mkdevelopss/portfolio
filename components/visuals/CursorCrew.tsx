@@ -130,7 +130,7 @@ function mount(layer: HTMLDivElement) {
   let viewY = scrollY, viewH = innerHeight, viewW = innerWidth;
   let lastDraw = 0, lastScroll = 0, speed = 0;
   let checkEntries = false;
-  const study = document.querySelector<HTMLElement>(".sculpture")!;
+  const study = document.querySelector<HTMLElement>(".hero-stage")!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const ink =
     typeof Highlight !== "undefined" && CSS.highlights

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Download, Mail, Pin, ArrowUpRight } from "@/components/ui/Icons";
-import { Sculpture } from "@/components/visuals/Sculpture";
+import { LahoreDesk } from "@/components/visuals/LahoreDesk";
 import { BuildLine } from "@/components/visuals/BuildLine";
 import { profile } from "@/data/profile";
 
@@ -27,7 +27,7 @@ export function Hero({ resumeHref, hasLiveSites }: { resumeHref?: string; hasLiv
             <Link prefetch={false} href="/recruiter">Recruiter view <ArrowUpRight /></Link>
           </div>
         </div>
-        <Sculpture />
+        <LahoreDesk resumeHref={resumeHref} />
         <div className="orbit-foot">
           <a href={hasLiveSites ? "#live" : "#projects"}><ArrowRight /> Scroll to explore</a>
           <span><Pin /> {profile.location}</span>

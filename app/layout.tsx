@@ -11,6 +11,7 @@ import "./contact-enhancements.css";
 import "./experience.css";
 import "./orbit.css";
 import "./studio.css";
+import "./desk.css";
 import { profile } from "@/data/profile";
 import { getSiteUrl, isHttpUrl } from "@/lib/utils";
 

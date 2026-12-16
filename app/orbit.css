@@ -138,8 +138,21 @@
 /* The hero's play control also freezes the rotating specialties. */
 .specialties {display:flex;width:fit-content;align-items:center;gap:.65em;color:var(--orbit);font:500 .95rem/1.6 var(--f-mono);margin-top:.55rem}
 .specialties div {text-align:left;white-space:nowrap;min-width:20ch}
-.specialties div span::after {content:"";display:inline-block;width:2px;height:1.05em;margin-left:.1em;vertical-align:-.15em;background:currentColor}
-.orbit:has([data-playing=true]) .specialties div span::after {animation:caret-blink 1.02s steps(1,end) infinite}
+/* The word sits in a clipping window. The window steps left one character at a
+   time while the word steps right by the same amount, so the word stays put and
+   the letters appear or vanish. Only transforms move, so no relayout per letter. */
+.bl-win {position:relative;display:inline-block;vertical-align:top;overflow:hidden;padding-right:calc(.1em + 2px)}
+.bl-win > span {display:inline-block}
+.bl-win::after {content:"";position:absolute;right:0;top:50%;width:2px;height:1.05em;margin-top:-.6em;background:currentColor}
+.orbit:has([data-playing=true]) .bl-win::after {animation:caret-blink 1.02s steps(1,end) infinite}
+.bl-win[data-run=out] {animation:bl-out calc(var(--n) * 35ms) steps(var(--n)) var(--hold) forwards}
+.bl-win[data-run=out] > span {animation:bl-out-word calc(var(--n) * 35ms) steps(var(--n)) var(--hold) forwards}
+.bl-win[data-run=in] {animation:bl-in calc(var(--n) * 74ms) steps(var(--n)) 130ms backwards}
+.bl-win[data-run=in] > span {animation:bl-in-word calc(var(--n) * 74ms) steps(var(--n)) 130ms backwards}
+@keyframes bl-in {from{transform:translateX(calc(var(--n) * -1ch))}to{transform:none}}
+@keyframes bl-in-word {from{transform:translateX(calc(var(--n) * 1ch))}to{transform:none}}
+@keyframes bl-out {from{transform:none}to{transform:translateX(calc(var(--n) * -1ch))}}
+@keyframes bl-out-word {from{transform:none}to{transform:translateX(calc(var(--n) * 1ch))}}
 @keyframes caret-blink {50%{opacity:0}}
 .orbit .bio {font-size:clamp(1rem,1.2vw,1.12rem);margin-top:.65rem}
 .orbit h1 {margin-top:1.25rem}
@@ -322,9 +335,9 @@
 @media print, (prefers-reduced-motion:reduce) {
   .cursor-crew{display:none}
   [data-staged]{opacity:1!important}
-  .specialties div span::after {display:none}
+  .bl-win::after {display:none}
 }
-.specialties[data-writing] div span::after {visibility:hidden}
+.specialties[data-writing] .bl-win::after {visibility:hidden}
 /* A single selection is shared by every cursor holding one of its handles. */
 .crew-pointer {transition:opacity .35s;z-index:3;width:14px;height:17px}
 .crew-caret {z-index:2}
