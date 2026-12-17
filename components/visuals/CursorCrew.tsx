@@ -123,6 +123,8 @@ function measure(el: HTMLElement, tool: Tool) {
 
 function mount(layer: HTMLDivElement) {
   const compact = matchMedia("(pointer: coarse), (max-width: 800px)").matches;
+  // No cursor crew on phones: it costs too much on small CPUs.
+  if (compact) return;
   // Read geometry once before moving any cursors. Reading scrollY after
   // resizing another selection forces synchronous layout in Chromium.
   let viewY = scrollY, viewH = innerHeight, viewW = innerWidth;
@@ -171,10 +173,9 @@ function mount(layer: HTMLDivElement) {
   const edits = new Map<HTMLElement, Edit>();
   // Each layer is built once per page view, not again on every scroll past it.
   const built = new WeakSet<HTMLElement>();
-  // While scrolling, only a few layers build at once (fewer on phones, which
-  // have slower CPUs). A layer that waited on screen for 3s without a free
-  // cursor just stays as it is.
-  const MAX_AT_ONCE = compact ? 2 : 8;
+  // While scrolling, only a few layers build at once. A layer that waited on
+  // screen for 3s without a free cursor just stays as it is.
+  const MAX_AT_ONCE = 8;
   const LATE_AFTER = 3000;
   const seenAt = new Map<HTMLElement, number>();
   const waiting = new Set<HTMLElement>();
